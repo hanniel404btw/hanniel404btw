@@ -1,0 +1,52 @@
+// Project Data (TheChubbitz)
+export const PROJECTS_DATA = [
+  {
+    id: "chubbitz",
+    title: "@TheChubbitz",
+    titleFont: "var(--font-display)",
+    hoverPageBg: "#E6F0FE",
+    cursorBg: "#FFD24C",
+    cursorFg: "#22242A",
+    client: "@thechubbitz",
+    clientUrl: "https://instagram.com/thechubbitz",
+    liveUrl: "https://thechubbitz.netlify.app",
+    date: "2026",
+    tags: ["zero-build", "svg wobble", "line boil", "3d brand hub"],
+    summary:
+      "A tactile sketchbook website for a 3D animated series where brands sponsor custom characters living in a virtual world.",
+    howMade:
+      "Built as a zero-build static multi-page site using inline SVG feTurbulence displacement filters on ::before pseudo-elements so card borders wobble while text stays razor sharp, paired with 7 fps stepped CSS line boil.",
+    tools: ["HTML5 & CSS3", "Vanilla JS", "SVG feTurbulence", "GSAP Springs"],
+    notes: "Live at thechubbitz.netlify.app for @thechubbitz.",
+    renderCard: () => `
+      <div class="card-chubbitz">
+        <div class="chub-head">
+          <span class="chub-brand">@TheChubbitz</span>
+          <span class="chub-note">
+            <span>brands &amp; fans</span>
+            <svg class="chub-wiggle-arrow" width="22" height="14" viewBox="0 0 24 14" aria-hidden="true">
+              <path d="M2 8 Q10 2 18 7 M14 3 L19 7 L14 11" fill="none" stroke="#22242a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="chub-visual" style="overflow:hidden;padding:0;">
+          <video
+            src="assets/projects/random_chub.mp4"
+            poster="assets/projects/embed_banner.png"
+            autoplay
+            loop
+            muted
+            playsinline
+            style="width:100%;height:100%;object-fit:cover;display:block;"
+          ></video>
+        </div>
+
+        <div class="chub-footer">
+          <span class="chub-note">3d character world</span>
+          <span class="chub-pill-btn">View site</span>
+        </div>
+      </div>
+    `,
+  },
+];

@@ -1,0 +1,364 @@
+// Module H: Virtualized Infinite Gallery, 80% Dead-Zone Panning, Grab-to-Shrink, & Codegrid Center-Scale Expansion
+import { PROJECTS_DATA } from "./projects-data.js";
+
+gsap.registerPlugin(CustomEase);
+CustomEase.create("hop", "0.9, 0, 0.1, 1");
+
+export function initInfiniteGallery() {
+  const viewport = document.getElementById("projects-viewport");
+  const zoomStage = document.getElementById("gallery-zoom-stage");
+  const canvas = document.getElementById("gallery-canvas");
+  const coordsEl = document.getElementById("gallery-coords");
+  const modalBackdrop = document.getElementById("project-modal-backdrop");
+  const modalCloseBtn = document.getElementById("modal-close-btn");
+
+  if (!viewport || !zoomStage || !canvas) return;
+
+  const ITEM_W = 240;
+  const ITEM_H = 290;
+  const ITEM_GAP = 150;
+  const CELL_W = ITEM_W + ITEM_GAP;
+  const CELL_H = ITEM_H + ITEM_GAP;
+
+  let offsetX = 0;
+  let offsetY = 0;
+  let targetX = 0;
+  let targetY = 0;
+
+  let isDragging = false;
+  let dragMoved = false;
+  let startPointerX = 0;
+  let startPointerY = 0;
+  let dragStartTargetX = 0;
+  let dragStartTargetY = 0;
+
+  let edgeVelX = 0;
+  let edgeVelY = 0;
+  let isExpanded = false;
+  let activeEl = null;
+  let expandedEl = null;
+  let originalRect = null;
+
+  const cellPool = new Map();
+
+  function getProjectForCell(gx, gy) {
+    const idx = (((gx * 3 + gy * 7) % PROJECTS_DATA.length) + PROJECTS_DATA.length) % PROJECTS_DATA.length;
+    return PROJECTS_DATA[idx];
+  }
+
+  function createCellElement(gx, gy) {
+    const project = getProjectForCell(gx, gy);
+    const el = document.createElement("div");
+    el.className = "gallery-cell";
+    el.dataset.projectId = project.id;
+    el.dataset.cursor = "inspect";
+    if (project.cursorBg) el.dataset.cursorBg = project.cursorBg;
+    if (project.cursorFg) el.dataset.cursorFg = project.cursorFg;
+    el.innerHTML = project.renderCard();
+
+    el.addEventListener("mouseenter", () => {
+      if (isDragging || isExpanded) return;
+      document.body.style.backgroundColor = project.hoverPageBg;
+    });
+
+    el.addEventListener("mouseleave", () => {
+      if (isExpanded) return;
+      document.body.style.backgroundColor = "var(--cream)";
+    });
+
+    el.addEventListener("click", () => {
+      if (dragMoved || isExpanded) return;
+      expandCardToCenter(el, project);
+    });
+
+    canvas.appendChild(el);
+    return el;
+  }
+
+  function updateVirtualGrid() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const minGx = Math.floor((offsetX - vw * 0.65) / CELL_W);
+    const maxGx = Math.ceil((offsetX + vw * 1.65) / CELL_W);
+    const minGy = Math.floor((offsetY - vh * 0.65) / CELL_H);
+    const maxGy = Math.ceil((offsetY + vh * 1.65) / CELL_H);
+
+    const activeKeys = new Set();
+
+    for (let gx = minGx; gx <= maxGx; gx++) {
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        const key = `${gx},${gy}`;
+        activeKeys.add(key);
+
+        let cell = cellPool.get(key);
+        if (!cell) {
+          cell = createCellElement(gx, gy);
+          cellPool.set(key, cell);
+        }
+
+        const x = gx * CELL_W - offsetX;
+        const y = gy * CELL_H - offsetY;
+        cell.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+    }
+
+    for (const [key, cell] of cellPool.entries()) {
+      if (!activeKeys.has(key)) {
+        if (cell === activeEl && isExpanded) continue;
+        cell.remove();
+        cellPool.delete(key);
+      }
+    }
+  }
+
+  // 80% Center Safe-Zone Edge Panning
+  viewport.addEventListener("mousemove", (e) => {
+    if (isDragging || isExpanded) {
+      edgeVelX = 0;
+      edgeVelY = 0;
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const deadLeft = vw * 0.1;
+    const deadRight = vw * 0.9;
+    const deadTop = vh * 0.1;
+    const deadBottom = vh * 0.9;
+
+    edgeVelX = 0;
+    edgeVelY = 0;
+
+    if (e.clientX < deadLeft) {
+      edgeVelX = -((deadLeft - e.clientX) / deadLeft) * 8;
+    } else if (e.clientX > deadRight) {
+      edgeVelX = ((e.clientX - deadRight) / (vw - deadRight)) * 8;
+    }
+
+    if (e.clientY < deadTop) {
+      edgeVelY = -((deadTop - e.clientY) / deadTop) * 8;
+    } else if (e.clientY > deadBottom) {
+      edgeVelY = ((e.clientY - deadBottom) / (vh - deadBottom)) * 8;
+    }
+  });
+
+  viewport.addEventListener("mouseleave", () => {
+    edgeVelX = 0;
+    edgeVelY = 0;
+  });
+
+  // Grab-to-Shrink Whole Map + Pointer Drag
+  viewport.addEventListener("pointerdown", (e) => {
+    if (isExpanded) return;
+    isDragging = true;
+    dragMoved = false;
+    startPointerX = e.clientX;
+    startPointerY = e.clientY;
+    dragStartTargetX = targetX;
+    dragStartTargetY = targetY;
+
+    viewport.classList.add("is-grabbing");
+    if (window.hannielCursor) window.hannielCursor.setForced("grabbing");
+
+    gsap.to(zoomStage, {
+      scale: 0.86,
+      duration: 0.35,
+      ease: "power2.out",
+    });
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startPointerX;
+    const dy = e.clientY - startPointerY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+
+    targetX = dragStartTargetX - dx * 1.15;
+    targetY = dragStartTargetY - dy * 1.15;
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    viewport.classList.remove("is-grabbing");
+    if (window.hannielCursor) window.hannielCursor.setForced(null);
+
+    gsap.to(zoomStage, {
+      scale: 1,
+      duration: 0.6,
+      ease: "elastic.out(1, 0.72)",
+    });
+  }
+
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  // Multi-directional Wheel / Trackpad Scrolling
+  viewport.addEventListener(
+    "wheel",
+    (e) => {
+      if (isExpanded) return;
+      e.preventDefault();
+      targetX += e.deltaX * 0.9;
+      targetY += e.deltaY * 0.9;
+    },
+    { passive: false }
+  );
+
+  // Animation Tick
+  gsap.ticker.add(() => {
+    if (!isExpanded) {
+      targetX += edgeVelX;
+      targetY += edgeVelY;
+      offsetX += (targetX - offsetX) * 0.12;
+      offsetY += (targetY - offsetY) * 0.12;
+      updateVirtualGrid();
+    }
+
+    if (coordsEl) {
+      coordsEl.textContent = `x: ${Math.round(offsetX)} · y: ${Math.round(offsetY)}`;
+    }
+  });
+
+  // Codegrid Card-to-Center Transition + 3-Column Split Details
+  function expandCardToCenter(el, project) {
+    isExpanded = true;
+    activeEl = el;
+    originalRect = el.getBoundingClientRect();
+
+    document.body.style.backgroundColor = project.hoverPageBg;
+    el.style.visibility = "hidden";
+
+    // Populate Left & Right columns
+    const titleEl = document.getElementById("split-project-title");
+    const tagsEl = document.getElementById("split-project-tags");
+    const clientEl = document.getElementById("split-client");
+    const dateEl = document.getElementById("split-date");
+    const descEl = document.getElementById("split-desc");
+    const howEl = document.getElementById("split-how");
+    const toolsEl = document.getElementById("split-tools");
+    const notesEl = document.getElementById("split-notes");
+
+    titleEl.textContent = project.title;
+    titleEl.style.fontFamily = project.titleFont;
+    tagsEl.innerHTML = project.tags.map((t) => `<span class="split-tag">${t}</span>`).join("");
+    clientEl.innerHTML = project.clientUrl
+      ? `<a href="${project.clientUrl}" target="_blank" rel="noopener" style="color:var(--mui-primary);text-decoration:underline;">${project.client}</a>`
+      : project.client;
+    dateEl.textContent = project.date;
+    descEl.textContent = project.summary;
+    const linksEl = document.getElementById("split-links");
+    if (linksEl) {
+      linksEl.innerHTML = project.liveUrl
+        ? `<a href="${project.liveUrl}" target="_blank" rel="noopener" class="btn-pill" style="padding:0.5rem 1rem;font-size:0.86rem;"><span>visit website</span><span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span></a>`
+        : "";
+    }
+    howEl.textContent = project.howMade;
+    toolsEl.innerHTML = project.tools.map((t) => `<span class="split-tag">${t}</span>`).join("");
+    notesEl.textContent = project.notes;
+
+    // Fade out non-active grid cards
+    document.querySelectorAll(".gallery-cell").forEach((cell) => {
+      if (cell !== activeEl) {
+        gsap.to(cell, { opacity: 0, duration: 0.5, ease: "power2.out" });
+      }
+    });
+
+    // Activate backdrop
+    modalBackdrop.classList.add("is-open");
+    gsap.to(modalBackdrop, { opacity: 1, duration: 0.5, ease: "power2.out" });
+
+    // Create expanded clone at exact clicked card coordinates
+    expandedEl = document.createElement("div");
+    expandedEl.className = "expanded-item";
+    expandedEl.innerHTML = project.renderCard();
+    expandedEl.addEventListener("click", closeExpandedCard);
+    document.body.appendChild(expandedEl);
+
+    const isMobile = window.innerWidth <= 960;
+    const targetW = isMobile ? Math.min(280, window.innerWidth * 0.72) : 290;
+    const targetH = isMobile ? Math.round(targetW * 1.2) : 350;
+
+    gsap.fromTo(
+      expandedEl,
+      {
+        width: ITEM_W,
+        height: ITEM_H,
+        x: originalRect.left + ITEM_W / 2 - window.innerWidth / 2,
+        y: originalRect.top + ITEM_H / 2 - window.innerHeight / 2,
+        left: "50%",
+        top: "50%",
+        xPercent: -50,
+        yPercent: -50,
+      },
+      {
+        width: targetW,
+        height: targetH,
+        x: 0,
+        y: isMobile ? -120 : 0,
+        duration: 1,
+        ease: "hop",
+      }
+    );
+
+    gsap.fromTo(
+      ".split-col",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.65, delay: 0.38, stagger: 0.08, ease: "hop" }
+    );
+  }
+
+  function closeExpandedCard() {
+    if (!isExpanded || !expandedEl || !originalRect) return;
+
+    gsap.to(".split-col", {
+      opacity: 0,
+      y: 16,
+      duration: 0.3,
+      ease: "power2.in",
+    });
+
+    gsap.to(modalBackdrop, {
+      opacity: 0,
+      duration: 0.45,
+      ease: "power2.out",
+      onComplete: () => modalBackdrop.classList.remove("is-open"),
+    });
+
+    document.body.style.backgroundColor = "var(--cream)";
+
+    document.querySelectorAll(".gallery-cell").forEach((cell) => {
+      if (cell !== activeEl) {
+        gsap.to(cell, { opacity: 1, duration: 0.5, delay: 0.3, ease: "power2.out" });
+      }
+    });
+
+    gsap.to(expandedEl, {
+      width: ITEM_W,
+      height: ITEM_H,
+      x: originalRect.left + ITEM_W / 2 - window.innerWidth / 2,
+      y: originalRect.top + ITEM_H / 2 - window.innerHeight / 2,
+      duration: 1,
+      ease: "hop",
+      onComplete: () => {
+        if (expandedEl && expandedEl.parentNode) expandedEl.remove();
+        if (activeEl) activeEl.style.visibility = "visible";
+        expandedEl = null;
+        activeEl = null;
+        originalRect = null;
+        isExpanded = false;
+      },
+    });
+  }
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeExpandedCard);
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeExpandedCard();
+    });
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isExpanded) closeExpandedCard();
+  });
+}
