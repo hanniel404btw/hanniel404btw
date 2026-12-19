@@ -4,6 +4,8 @@ if (typeof ScrollTrigger !== "undefined") {
 }
 
 export function initStoryCursor(options = {}) {
+  // Avatar guide is desktop-only — never let it stick over text on touch screens
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const isSubpage = Boolean(options && options.subpage);
   const scroller = document.getElementById("page-container");
   const scrollPrompt = document.getElementById("hero-scroll-continue");
@@ -603,18 +605,7 @@ export function initStoryCursor(options = {}) {
       smiley: false,
     },
     {
-      trigger: "#track-ch1",
-      start: "top 35%",
-      end: "bottom 35%",
-      targetSelector: "#sec-ch1 .paper-sticker",
-      scale: () => 0.92,
-      idle: 0.22,
-      pointer: "point",
-      text: "psst, hover create or click boring",
-      smiley: false,
-    },
-    {
-      trigger: "#track-ch2",
+      trigger: "#sec-ch2",
       start: "top 35%",
       end: "bottom 35%",
       targetSelector: "#aiShip .ap-steps",
@@ -625,7 +616,7 @@ export function initStoryCursor(options = {}) {
       smiley: false,
     },
     {
-      trigger: "#track-skills",
+      trigger: "#sec-skills",
       start: "top 35%",
       end: "bottom 35%",
       xPct: () => (window.innerWidth < 820 ? 0.82 : 0.86),
@@ -637,7 +628,7 @@ export function initStoryCursor(options = {}) {
       smiley: false,
     },
     {
-      trigger: "#track-ai",
+      trigger: "#sec-ai",
       start: "top 35%",
       end: "bottom 35%",
       targetSelector: "#aiThoughtful",
@@ -707,19 +698,14 @@ export function initStoryCursor(options = {}) {
   ScrollTrigger.refresh();
 
   window.addEventListener("hanniel:ch1-state", (e) => {
-    const ch1Stop = TOUR_STOPS[1];
-    if (!ch1Stop || !e.detail) return;
+    if (!e.detail || !introPlayed || menuOpen || isNapping) return;
     const count = e.detail.positiveCount || 0;
     const nextText =
       count === 0
-        ? "psst, hover create or click boring"
+        ? "psst, click the pills"
         : count === 1
           ? "now click the other one"
           : "much better.";
-    ch1Stop.text = nextText;
-    ch1Stop.smiley = count === 2;
-    if (activeSectionStop === ch1Stop && introPlayed && !menuOpen && !isNapping) {
-      say(nextText, count === 2, true);
-    }
+    say(nextText, count === 2, true);
   });
 }

@@ -1,4 +1,4 @@
-// Trapdoor menu: Home + Projects only
+// Trapdoor menu: Home + Projects + Process + Contact
 import { navigateWithTransition } from "./transitions.js";
 
 const MENU_ITEMS = [
@@ -15,6 +15,20 @@ const MENU_ITEMS = [
     personality: "gothic",
     tag: "02 / the work",
     previewTitle: "Chubbitz, Paper & Type",
+  },
+  {
+    label: "Process",
+    href: "index.html#sec-ch2",
+    personality: "serif",
+    tag: "03 / how i work",
+    previewTitle: "Brief to launch, step by step",
+  },
+  {
+    label: "Contact",
+    href: "index.html#site-footer",
+    personality: "bubbly",
+    tag: "04 / say hi",
+    previewTitle: "Open for cool builds",
   },
 ];
 
@@ -135,6 +149,24 @@ export function initMenuDrawer() {
       if (!href) return;
       e.preventDefault();
       toggleMenu(false);
+
+      const [path, hash] = href.split("#");
+      if (hash) {
+        const here = location.pathname.split("/").pop() || "index.html";
+        const target = path || here;
+        const samePage = target === here || (target === "index.html" && /(^|\/)index\.html?$/.test(location.pathname)) || (target === "projects.html" && /projects\.html$/.test(location.pathname));
+        if (samePage) {
+          if (window.__hannielScrollToHash) window.__hannielScrollToHash(hash);
+          else {
+            const el = document.getElementById(hash);
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+          }
+        } else {
+          try { sessionStorage.setItem("hanniel_scroll_to", hash); } catch (_) {}
+          navigateWithTransition(href);
+        }
+        return;
+      }
       navigateWithTransition(href);
     });
   });

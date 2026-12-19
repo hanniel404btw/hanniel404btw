@@ -78,47 +78,59 @@ export function initOdometerLoader() {
 
   const tl = gsap.timeline();
 
+  // Click anywhere to skip the whole sequence
+  const skip = () => {
+    if (tl.progress() >= 1) return;
+    try { sessionStorage.setItem("hanniel404btw_skip_loader", "1"); } catch (_) {}
+    tl.progress(1);
+  };
+  loader.style.pointerEvents = "auto";
+  loader.addEventListener("click", skip);
+  loader.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") skip();
+  });
+
   tl.fromTo(
     ".odometer-wrapper .digit-slot",
     { yPercent: 110, opacity: 0 },
-    { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.07, ease: "hop" }
+    { yPercent: 0, opacity: 1, duration: 0.38, stagger: 0.045, ease: "hop" }
   );
 
-  slideTo(tl, randUnder50, 0.7, "hop", 0.05, "+=0.12");
-  slideTo(tl, rand70to90, 0.7, "hop", 0.05, "+=0.15");
-  slideTo(tl, rand90to100, 0.7, "hop", 0.05, "+=0.15");
+  slideTo(tl, randUnder50, 0.32, "hop", 0.045, "+=0.06");
+  slideTo(tl, rand70to90, 0.32, "hop", 0.045, "+=0.08");
+  slideTo(tl, rand90to100, 0.32, "hop", 0.045, "+=0.08");
   tl.call(() => {
     if (statusText) statusText.textContent = "almost there...";
   });
 
-  slideTo(tl, 100, 0.55, "hop", 0.05, "+=0.25");
+  slideTo(tl, 100, 0.26, "hop", 0.045, "+=0.14");
   tl.call(() => {
     if (statusText) statusText.textContent = "well, this is awkward";
   });
 
-  slideTo(tl, 404, 0.65, "hop", 0.05, "+=0.7");
-
-  tl.to(creamStage, { y: "0%", duration: 1.05, ease: "hop" }, "+=0.25")
+  // Brand reveal starts as the 404 lands — cream stage + lockup overlap the final count
+  slideTo(tl, 404, 0.38, "hop", 0.045, "+=0.32");
+  tl.to(creamStage, { y: "0%", duration: 0.62, ease: "hop" }, "<0.05")
     .to(
       revealRow,
       {
         color: () => getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111111",
-        duration: 0.65,
+        duration: 0.5,
         ease: "power2.out",
       },
-      "<0.28"
+      "<0.2"
     )
-    .to(odometerWrap, { x: 10, color: "var(--mui-primary)", duration: 1.0, ease: "hop" }, "<0.18")
-    .to(hannielClip, { width: "auto", opacity: 1, duration: 1.0, ease: "hop" }, "<")
-    .to(brandHanniel, { y: "0%", duration: 1.05, ease: "hop" }, "<0.08")
-    .to(brandBtw, { width: "auto", opacity: 1, x: 0, duration: 1.0, ease: "back.out(1.4)" }, "<0.12")
+    .to(odometerWrap, { x: 10, color: "var(--mui-primary)", duration: 0.7, ease: "hop" }, "<0.12")
+    .to(hannielClip, { width: "auto", opacity: 1, duration: 0.6, ease: "hop" }, "<")
+    .to(brandHanniel, { y: "0%", duration: 0.65, ease: "hop" }, "<0.05")
+    .to(brandBtw, { width: "auto", opacity: 1, x: 0, duration: 0.6, ease: "back.out(1.4)" }, "<0.1")
     .to(
       ".loader-sticker",
-      { opacity: 1, scale: 1, duration: 0.7, stagger: 0.1, ease: "back.out(1.8)" },
-      "<0.18"
+      { opacity: 1, scale: 1, duration: 0.5, stagger: 0.07, ease: "back.out(1.8)" },
+      "<0.12"
     )
     .call(() => {
-      if (statusText) statusText.textContent = "scroll to enter ↓";
+      if (statusText) statusText.textContent = "scroll to enter ↓ (or click to skip)";
       if (pageContainer) pageContainer.scrollTop = 0;
       document.body.classList.remove("is-loading");
       initLoaderScrollTransition();

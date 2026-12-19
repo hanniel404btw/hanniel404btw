@@ -150,6 +150,7 @@ export function initCustomCursor() {
 
   document.addEventListener("mouseover", (e) => {
     if (isWaving || isGrabbing) return;
+    gsap.killTweensOf(arrow);
     const grabbable = e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker");
     const clickable = e.target.closest("a, button, [role='button'], .ch1-pill, .ap-steps span, .egg-trigger, .gallery-cell");
     const textable = e.target.closest("input, textarea, p, h1, h2, h3");

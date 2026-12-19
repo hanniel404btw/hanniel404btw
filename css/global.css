@@ -459,15 +459,6 @@ body {
   text-decoration: underline;
 }
 
-.menu-links-col-right .menu-link-item {
-  flex-direction: row-reverse;
-  text-align: right;
-}
-
-.menu-links-col-right .trapdoor-col-label {
-  text-align: right;
-}
-
 @media (max-width: 720px) {
   .trapdoor-menu {
     padding: 5rem 1.25rem 1.25rem;
@@ -484,10 +475,6 @@ body {
   }
   .menu-link-item {
     padding: 0.5rem 0;
-  }
-  .menu-links-col-right .menu-link-item {
-    flex-direction: row;
-    text-align: left;
   }
   .trapdoor-contact-row {
     margin-top: 1rem;
@@ -656,82 +643,6 @@ body {
   line-height: 1.15;
 }
 
-/* Matter.js Falling Interest Pills Pit inside Trapdoor Menu */
-.drawer-interests-zone {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  height: 100%;
-}
-
-.interests-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.interests-drop-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.95rem;
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--ink);
-  border: 1px solid rgba(245, 243, 238, 0.3);
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: transform 0.2s ease;
-}
-
-.interests-drop-btn:hover {
-  transform: translateY(-2px);
-}
-
-.menu-physics-pit {
-  position: relative;
-  width: 100%;
-  height: 210px;
-  border-radius: 20px;
-  background: rgba(245, 243, 238, 0.06);
-  border: 1px dashed rgba(245, 243, 238, 0.2);
-  overflow: hidden;
-}
-
-@media (max-width: 900px) {
-  .menu-physics-pit {
-    height: 135px;
-  }
-}
-
-.physics-pill-dom {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.42rem 0.95rem;
-  border-radius: 999px;
-  background: var(--cream);
-  border: 1.5px solid var(--cream);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  cursor: pointer;
-  transform-origin: center center;
-  will-change: transform;
-}
-
-.physics-pill-dom:hover {
-  background: var(--surface);
-  transform: scale(1.04);
-}
-
 /* --- Module C: Desktop Taskbar --- */
 .app-taskbar {
   position: fixed;
@@ -771,6 +682,14 @@ body {
   bottom: 12px;
   height: 46px;
   padding: 0 6px;
+}
+
+/* Clear the Netlify badge on small screens */
+@media (max-width: 720px) {
+  .app-taskbar,
+  .app-taskbar.is-compact {
+    bottom: 68px;
+  }
 }
 
 body.has-trapdoor-open .app-taskbar {
@@ -956,165 +875,6 @@ body.has-trapdoor-open .app-taskbar {
   height: 24px;
   background: var(--border-subtle);
   margin: 0 2px;
-}
-
-/* Uiverse.io by 3bdel3ziz-T Folder */
-.tb-uiverse-folder-wrap {
-  width: 36px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-
-.tb-uiverse-folder-box {
-  --transition: 350ms;
-  --folder-W: 120px;
-  --folder-H: 80px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 10px;
-  /* background: linear-gradient(135deg, #6dd5ed, #2193b0); */
-  border-radius: 15px;
-  /* box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2); */
-  width: 140px;
-  height: calc(var(--folder-H) * 1.35);
-  position: relative;
-  transform: scale(0.28);
-  transform-origin: center center;
-  flex-shrink: 0;
-}
-
-.tb-uiverse-folder-box .folder {
-  position: absolute;
-  top: 10px;
-  left: calc(50% - 60px);
-  transition: transform var(--transition) ease;
-}
-
-.tb-app-btn:hover .tb-uiverse-folder-box .folder {
-  transform: scale(1.06);
-}
-
-.tb-uiverse-folder-box .folder .front-side,
-.tb-uiverse-folder-box .folder .back-side {
-  position: absolute;
-  transition: transform var(--transition);
-  transform-origin: bottom center;
-}
-
-.tb-uiverse-folder-box .folder .back-side::before,
-.tb-uiverse-folder-box .folder .back-side::after {
-  content: "";
-  display: block;
-  background-color: white;
-  opacity: 0.5;
-  width: var(--folder-W);
-  height: var(--folder-H);
-  position: absolute;
-  transform-origin: bottom center;
-  border-radius: 15px;
-  transition: transform 350ms;
-  z-index: 0;
-}
-
-.tb-app-btn:hover .tb-uiverse-folder-box .back-side::before {
-  transform: rotateX(-5deg) skewX(5deg);
-}
-.tb-app-btn:hover .tb-uiverse-folder-box .back-side::after {
-  transform: rotateX(-15deg) skewX(12deg);
-}
-
-.tb-uiverse-folder-box .folder .front-side {
-  z-index: 1;
-}
-
-.tb-app-btn:hover .tb-uiverse-folder-box .front-side {
-  transform: rotateX(-40deg) skewX(15deg);
-}
-
-.tb-uiverse-folder-box .folder .tip {
-  background: linear-gradient(135deg, #ff7e3e, #ff5e2b);
-  width: 80px;
-  height: 20px;
-  border-radius: 12px 12px 0 0;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  position: absolute;
-  top: -10px;
-  z-index: 2;
-}
-
-.tb-uiverse-folder-box .folder .cover {
-  background: linear-gradient(135deg, #ffb454, #ff8f3a);
-  width: var(--folder-W);
-  height: var(--folder-H);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
-  border-radius: 10px;
-}
-
-/* Exact Uiverse.io by simontheonlyone Notepad (scaled cleanly, no outlines) + Hover Pencil */
-.tb-uiverse-notepad-wrap {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-
-.tb-uiverse-notepad {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  background: linear-gradient(
-    to bottom,
-    rgb(253, 197, 107) 12%,
-    rgb(255, 187, 78) 24%,
-    rgba(0, 0, 0, 0.3) 25%,
-    rgba(0, 0, 0, 0.1) 26% 26%,
-    #eee 28% 49%,
-    rgba(0, 0, 0, 0.3) 50%,
-    #eee 51% 74%,
-    rgba(0, 0, 0, 0.3) 75%,
-    #eee 76%
-  );
-  border: none;
-  border-radius: 35px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  transform: scale(0.2);
-  transform-origin: center center;
-  flex-shrink: 0;
-}
-
-.tb-uiverse-notepad .dots {
-  position: absolute;
-  inset: 0 -3px;
-  color: rgba(0, 0, 0, 0.3);
-  font-size: 41px;
-  line-height: 1;
-}
-
-.tb-notepad-pencil {
-  position: absolute;
-  right: -5px;
-  bottom: -2px;
-  width: 15px;
-  height: 15px;
-  opacity: 0;
-  transform: translate(4px, 4px) scale(0.6) rotate(-18deg);
-  transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s ease;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.tb-app-btn:hover .tb-notepad-pencil {
-  opacity: 1;
-  transform: translate(0, 0) scale(1) rotate(0deg);
 }
 
 /* --- Redesigned Interactive Footer (.pla Pills + Oversized Wordmark + Stickers + Bottom Socials) --- */
@@ -1417,6 +1177,14 @@ body.has-trapdoor-open .footer-back-top {
   pointer-events: none !important;
 }
 
+/* Story cursor is pointer-fine only — hidden on touch devices */
+@media (hover: none), (pointer: coarse) {
+  .story-pointer,
+  .story-follower {
+    display: none !important;
+  }
+}
+
 /* Shared Story Cursor Styles (all pages) */
 .story-pointer {
   position: fixed;
@@ -1664,31 +1432,6 @@ body.has-trapdoor-open .footer-back-top {
   }
 }
 
-/* --- Module I: Cute Peek-Out Hover Micro-Interactions --- */
-.peek-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.peek-doodle {
-  position: absolute;
-  top: -18px;
-  right: 12px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(100%) rotate(-12deg);
-  transition:
-    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.22s ease;
-  z-index: -1;
-}
-
-.peek-wrap:hover .peek-doodle {
-  opacity: 1;
-  transform: translateY(0) rotate(-4deg);
-}
-
 .btn-pill {
   position: relative;
   display: inline-flex;
@@ -1718,21 +1461,6 @@ body.has-trapdoor-open .footer-back-top {
     inset 0 1px 1px rgba(255, 255, 255, 0.25),
     0 0 0 #2640b8,
     0 3px 8px -4px rgba(59, 91, 219, 0.28);
-}
-
-.btn-pill.is-cream {
-  background: radial-gradient(130% 120% at 50% 0%, #ffffff, #f3f0ff 80%);
-  color: var(--mui-violet);
-  border: 1px solid rgba(121, 80, 242, 0.22);
-  box-shadow:
-    inset 0 1px 1px #ffffff,
-    0 3px 0 #d0bfff,
-    0 8px 18px -6px rgba(121, 80, 242, 0.18);
-}
-
-.btn-pill.is-cream:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 #d0bfff, 0 3px 8px -4px rgba(121, 80, 242, 0.16);
 }
 
 /* deckerj-inspired Taped Paper Sticker */
