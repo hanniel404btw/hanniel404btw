@@ -47,7 +47,6 @@ export function initStoryCursor(options = {}) {
           stroke-linejoin="round"
         />
       </svg>
-      <span class="story-hat" id="story-hat" aria-hidden="true"></span>
     `;
     document.body.appendChild(pointer);
   }
@@ -68,19 +67,7 @@ export function initStoryCursor(options = {}) {
   const arrowSvg = document.getElementById("pointer-arrow");
   const handSvg = document.getElementById("pointer-hand");
   const pointSvg = document.getElementById("pointer-point");
-  const storyHat = document.getElementById("story-hat");
   const bubbleStack = document.getElementById("story-bubble-stack");
-
-  const HAT_SVGS = {
-    none: "",
-    crown: `<svg width="20" height="14" viewBox="0 0 24 16"><path d="M2 14L4 4l5 5 3-7 3 7 5-5 2 10z" fill="#FCC419" stroke="#111111" stroke-width="2" stroke-linejoin="round"/></svg>`,
-    cap: `<svg width="20" height="14" viewBox="0 0 24 16"><path d="M3 13C3 6 7 2 12 2s9 4 9 11z" fill="#3B5BDB" stroke="#111111" stroke-width="2"/><rect x="2" y="11" width="20" height="4" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/></svg>`,
-    halo: `<svg width="20" height="10" viewBox="0 0 24 12"><ellipse cx="12" cy="6" rx="9" ry="3.5" fill="none" stroke="#FCC419" stroke-width="2.5"/></svg>`,
-  };
-
-  window.addEventListener("hanniel:cursor-hat", () => {
-    // Hats apply to the user cursor only
-  });
 
   function setPointerMode(mode) {
     if (arrowSvg) arrowSvg.style.display = mode === "arrow" ? "block" : "none";
@@ -189,8 +176,8 @@ export function initStoryCursor(options = {}) {
         const rect = targetEl.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
           return {
-            x: Math.max(36, Math.min(window.innerWidth - 140, rect.left + rect.width * 0.52)),
-            y: Math.max(72, Math.min(window.innerHeight - 130, rect.top + rect.height * 0.62)),
+            x: Math.max(28, Math.min(window.innerWidth - (window.innerWidth < 820 ? 96 : 140), rect.left + rect.width * 0.52)),
+            y: Math.max(72, Math.min(window.innerHeight - (window.innerWidth < 820 ? 110 : 130), rect.top + rect.height * 0.62)),
           };
         }
       }
@@ -238,8 +225,9 @@ export function initStoryCursor(options = {}) {
     curX += (targetX - curX) * 0.12;
     curY += (targetY - curY) * 0.12;
 
-    const pfpTargetX = Math.max(20, Math.min(window.innerWidth - 110, curX + 28 * state.scale));
-    const pfpTargetY = Math.max(60, Math.min(window.innerHeight - 90, curY + 24 * state.scale + Math.sin(t * 2) * 2 * state.idleAmp));
+    const edgePad = window.innerWidth < 820 ? 72 : 110;
+    const pfpTargetX = Math.max(12, Math.min(window.innerWidth - edgePad, curX + 28 * state.scale));
+    const pfpTargetY = Math.max(56, Math.min(window.innerHeight - (window.innerWidth < 820 ? 78 : 90), curY + 24 * state.scale + Math.sin(t * 2) * 2 * state.idleAmp));
     followX += (pfpTargetX - followX) * 0.09;
     followY += (pfpTargetY - followY) * 0.09;
 
@@ -286,6 +274,46 @@ export function initStoryCursor(options = {}) {
     });
   }
 
+  function getBubbleCols(plainText) {
+    const mobile = window.innerWidth < 820;
+    const len = plainText.length;
+    if (!mobile) {
+      if (len <= 18) return len;
+      if (len <= 36) return Math.min(28, len);
+      return 30;
+    }
+    if (len <= 12) return len;
+    if (len <= 22) return Math.min(16, len);
+    if (len <= 40) return 14;
+    return 12;
+  }
+
+  function renderBubbleHtml(text) {
+    const segments = text.split(/(\*\*[^*]+\*\*)/g);
+    return segments
+      .map((seg) => {
+        const isBold = seg.startsWith("**") && seg.endsWith("**");
+        const clean = isBold ? seg.slice(2, -2) : seg;
+        return clean
+          .split(/(\s+)/)
+          .map((token) => {
+            if (/^\s+$/.test(token)) {
+              return token
+                .split("")
+                .map((c) => `<span class="sb-ch">${c === " " ? "&nbsp;" : c}</span>`)
+                .join("");
+            }
+            const chars = token
+              .split("")
+              .map((c) => `<span class="sb-ch${isBold ? " is-bold" : ""}">${c}</span>`)
+              .join("");
+            return `<span class="sb-word">${chars}</span>`;
+          })
+          .join("");
+      })
+      .join("");
+  }
+
   function say(text, showSmiley = false, bypassCooldown = false) {
     if (!bubbleStack) return false;
     const now = performance.now();
@@ -312,8 +340,13 @@ export function initStoryCursor(options = {}) {
       });
     }
 
+    const plain = text.replace(/\*\*/g, "");
+    const cols = getBubbleCols(plain);
+    const isShort = plain.length <= (window.innerWidth < 820 ? 14 : 20);
+
     const newBubble = document.createElement("div");
-    newBubble.className = "story-bubble";
+    newBubble.className = `story-bubble${isShort ? " is-short" : ""}`;
+    newBubble.style.setProperty("--bubble-cols", String(cols));
     newBubble.innerHTML = `
       <span class="story-typing-dots is-active" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -337,7 +370,7 @@ export function initStoryCursor(options = {}) {
     typingTimer = setTimeout(() => {
       if (!newBubble.isConnected) return;
       dots.classList.remove("is-active");
-      txtEl.style.display = "inline-block";
+      txtEl.style.display = "block";
       if (smileyEl) {
         if (showSmiley) {
           smileyEl.style.display = "block";
@@ -351,26 +384,13 @@ export function initStoryCursor(options = {}) {
         }
       }
 
-      const segments = text.split(/(\*\*[^*]+\*\*)/g);
-      txtEl.innerHTML = segments
-        .map((seg) => {
-          const isBold = seg.startsWith("**") && seg.endsWith("**");
-          const clean = isBold ? seg.slice(2, -2) : seg;
-          return clean
-            .split("")
-            .map(
-              (c) =>
-                `<span class="sb-ch${isBold ? " is-bold" : ""}">${c === " " ? "&nbsp;" : c}</span>`
-            )
-            .join("");
-        })
-        .join("");
+      txtEl.innerHTML = renderBubbleHtml(text);
 
       const chars = txtEl.querySelectorAll(".sb-ch");
       gsap.fromTo(
         chars,
         { opacity: 0, y: 6, filter: "blur(3px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, stagger: 0.018, ease: "power2.out" }
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, stagger: 0.014, ease: "power2.out" }
       );
 
       collapseTimer = setTimeout(() => {
@@ -608,7 +628,8 @@ export function initStoryCursor(options = {}) {
       trigger: "#track-skills",
       start: "top 35%",
       end: "bottom 35%",
-      targetSelector: "#aiMob",
+      xPct: () => (window.innerWidth < 820 ? 0.82 : 0.86),
+      yPct: 0.24,
       scale: () => 0.95,
       idle: 0.22,
       pointer: "point",

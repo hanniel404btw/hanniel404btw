@@ -93,6 +93,112 @@ body.projects-page {
   }
 }
 
+/* Mobile / tablet: Khang-style vertical sticker stack */
+body.projects-stack-mode {
+  overflow: auto;
+  height: auto;
+  min-height: 100vh;
+}
+
+.projects-viewport.is-stack {
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: default;
+  padding: 5.5rem 1rem 7.5rem;
+}
+
+.projects-viewport.is-stack .gallery-zoom-stage {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+}
+
+.projects-viewport.is-stack .gallery-canvas {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.75rem, 6vw, 3rem);
+  padding: 0.5rem 0 2rem;
+}
+
+.projects-viewport.is-stack .gallery-cell,
+.projects-viewport.is-stack .stack-card {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(300px, 86vw);
+  height: auto;
+  aspect-ratio: 240 / 290;
+  will-change: auto;
+  perspective: none;
+  transform: rotate(calc((var(--stack-i, 0) % 2) * 2.4deg - 1.2deg)) translateX(calc((var(--stack-i, 0) % 2) * 10px - 5px));
+}
+
+.projects-viewport.is-stack .gallery-cell > * {
+  transform: none !important;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid var(--border-ink) !important;
+  box-shadow: 4px 7px 0 var(--shadow-ink), 0 14px 28px rgba(15, 23, 42, 0.16) !important;
+}
+
+.projects-viewport.is-stack .gallery-cell:nth-child(3n) {
+  transform: rotate(-2.2deg) translateX(-8px);
+}
+
+.projects-viewport.is-stack .gallery-cell:nth-child(3n + 2) {
+  transform: rotate(1.8deg) translateX(10px);
+}
+
+.projects-viewport.is-stack .gallery-cell:hover > * {
+  transform: translateY(-6px) scale(1.02) !important;
+}
+
+body.projects-stack-mode .project-modal-backdrop {
+  overflow-y: auto;
+  align-items: flex-start;
+  padding: 4.75rem 1rem 6.5rem;
+}
+
+body.projects-stack-mode .project-split-grid {
+  grid-template-columns: 1fr;
+  max-width: 420px;
+  gap: 1rem;
+}
+
+body.projects-stack-mode .split-center-slot {
+  width: min(280px, 78vw);
+  height: auto;
+  aspect-ratio: 240 / 290;
+  pointer-events: none;
+  order: -1;
+}
+
+body.projects-stack-mode .split-center-slot.is-filled > * {
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid var(--border-ink);
+  border-radius: 24px;
+  box-shadow: 4px 7px 0 var(--shadow-ink);
+}
+
+body.projects-stack-mode .expanded-item {
+  display: none !important;
+}
+
+body.projects-stack-mode .split-col {
+  padding: 1.25rem 1.15rem;
+}
+
 /* ==========================================================================
    Card 1: The Chubbitz (from thechubbitz-design-system.md)
    ========================================================================== */
@@ -140,24 +246,32 @@ body.projects-page {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .chub-brand {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.28rem;
+  font-size: clamp(1.05rem, 4.2vw, 1.28rem);
   color: var(--ink-c);
   animation: lineBoil 0.56s steps(1) infinite;
   will-change: filter;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chub-note {
   font-family: var(--font-hand);
-  font-size: 0.92rem;
+  font-size: clamp(0.78rem, 3.2vw, 0.92rem);
   color: var(--ink-c-soft);
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .chub-wiggle-arrow {

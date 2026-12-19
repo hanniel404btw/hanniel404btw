@@ -1,0 +1,16 @@
+{
+  "name": "hanniel404btw",
+  "short_name": "hanniel404btw",
+  "description": "Creative developer crafting playful, tactile websites and interfaces.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
+  "icons": [
+    {
+      "src": "assets/profile.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

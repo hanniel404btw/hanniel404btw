@@ -1,7 +1,7 @@
-// Trapdoor Off-Canvas Menu (2x2 Grid, Right-Aligned Process & About, Drop Interest Pills Commented Out)
+// Trapdoor menu: Home + Projects only
 import { navigateWithTransition } from "./transitions.js";
 
-const LEFT_ITEMS = [
+const MENU_ITEMS = [
   {
     label: "Home",
     href: "index.html",
@@ -13,34 +13,10 @@ const LEFT_ITEMS = [
     label: "Projects",
     href: "projects.html",
     personality: "gothic",
-    tag: "02 / infinite map",
+    tag: "02 / the work",
     previewTitle: "Chubbitz, Paper & Type",
   },
 ];
-
-const RIGHT_ITEMS = [
-  {
-    label: "About",
-    href: "about.html",
-    personality: "bubbly",
-    tag: "03 / brainstorm",
-    previewTitle: "notes, doodles & tools",
-  },
-];
-
-const ALL_ITEMS = [...LEFT_ITEMS, ...RIGHT_ITEMS];
-
-/*
-const INTEREST_PILLS = [
-  { label: "the chubbitz", href: "projects.html" },
-  { label: "playful paper", href: "projects.html" },
-  { label: "swiss grids", href: "index.html" },
-  { label: "gsap motion", href: "process.html" },
-  { label: "sketchbook", href: "about.html" },
-  { label: "404 moods", href: "index.html" },
-  { label: "typography", href: "about.html" },
-];
-*/
 
 function splitChars(text) {
   return text
@@ -86,14 +62,7 @@ export function initMenuDrawer() {
         <div class="menu-links-col-left">
           <span class="trapdoor-col-label">explore</span>
           <nav class="menu-links-list">
-            ${LEFT_ITEMS.map((item, i) => renderLinkItem(item, i)).join("")}
-          </nav>
-        </div>
-
-        <div class="menu-links-col-right">
-          <span class="trapdoor-col-label">studio</span>
-          <nav class="menu-links-list">
-            ${RIGHT_ITEMS.map((item, i) => renderLinkItem(item, i + LEFT_ITEMS.length)).join("")}
+            ${MENU_ITEMS.map((item, i) => renderLinkItem(item, i)).join("")}
           </nav>
         </div>
       </div>
@@ -113,7 +82,7 @@ export function initMenuDrawer() {
     previewFloat = document.createElement("div");
     previewFloat.id = "menu-preview-float";
     previewFloat.className = "menu-preview-float";
-    previewFloat.innerHTML = ALL_ITEMS.map(
+    previewFloat.innerHTML = MENU_ITEMS.map(
       (item, i) => `
       <div class="menu-preview-card" data-preview-index="${i}">
         <span class="preview-tag">${item.tag}</span>
@@ -166,10 +135,6 @@ export function initMenuDrawer() {
       if (!href) return;
       e.preventDefault();
       toggleMenu(false);
-      if (href === "about.html") {
-        setTimeout(() => window.dispatchEvent(new CustomEvent("hanniel:open-about")), 220);
-        return;
-      }
       navigateWithTransition(href);
     });
   });
