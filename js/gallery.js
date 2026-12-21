@@ -1,10 +1,88 @@
-// Infinite gallery (desktop) + staggered sticker stack (mobile/tablet)
+// Infinite gallery (desktop) + staggered sticker stack (mobile/tablet) with clean SPA unmount
 import { PROJECTS_DATA } from "./projects-data.js";
+import { pagePath } from "./paths.js";
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create("hop", "0.9, 0, 0.1, 1");
 
+function ensureProjectsSupportDom() {
+  if (!document.getElementById("chub-svg-filters")) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `
+      <svg id="chub-svg-filters" aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none;">
+        <defs>
+          <filter id="wobble" x="-6%" y="-6%" width="112%" height="112%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="wobble-sm" x="-6%" y="-6%" width="112%" height="112%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="boil-0"><feTurbulence type="turbulence" baseFrequency="0.015" numOctaves="2" seed="1" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="boil-1"><feTurbulence type="turbulence" baseFrequency="0.015" numOctaves="2" seed="2" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="boil-2"><feTurbulence type="turbulence" baseFrequency="0.015" numOctaves="2" seed="3" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="boil-3"><feTurbulence type="turbulence" baseFrequency="0.015" numOctaves="2" seed="4" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+        </defs>
+      </svg>
+    `;
+    document.body.prepend(wrap.firstElementChild);
+  }
+
+  let modal = document.getElementById("project-modal-backdrop");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "project-modal-backdrop";
+    modal.className = "project-modal-backdrop";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = `
+      <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Close project details" data-cursor="close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="project-split-grid">
+        <div class="split-col">
+          <span class="split-label">project overview</span>
+          <h2 class="split-title" id="split-project-title"></h2>
+          <div class="split-tags" id="split-project-tags"></div>
+          <div class="split-meta-list">
+            <div>
+              <span class="split-label">client</span>
+              <strong id="split-client"></strong>
+            </div>
+            <div>
+              <span class="split-label">date made</span>
+              <strong id="split-date"></strong>
+            </div>
+          </div>
+          <p class="split-copy" id="split-desc"></p>
+          <div style="margin-top:1.1rem;display:flex;gap:0.65rem;flex-wrap:wrap;" id="split-links"></div>
+        </div>
+
+        <div class="split-center-slot" id="split-center-slot"></div>
+
+        <div class="split-col">
+          <span class="split-label">how i made it</span>
+          <p class="split-copy" id="split-how" style="margin-bottom:1.1rem;"></p>
+
+          <span class="split-label">tools &amp; stack</span>
+          <div class="split-tags" id="split-tools" style="margin-bottom:1.1rem;"></div>
+
+          <span class="split-label">behind the scenes</span>
+          <p class="split-copy" id="split-notes"></p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+  return modal;
+}
+
 export function initInfiniteGallery() {
+  document.body.classList.add("projects-page");
+  ensureProjectsSupportDom();
+
   const viewport = document.getElementById("projects-viewport");
   const zoomStage = document.getElementById("gallery-zoom-stage");
   const canvas = document.getElementById("gallery-canvas");
@@ -12,7 +90,11 @@ export function initInfiniteGallery() {
   const modalBackdrop = document.getElementById("project-modal-backdrop");
   const modalCloseBtn = document.getElementById("modal-close-btn");
 
-  if (!viewport || !zoomStage || !canvas) return;
+  if (!viewport || !zoomStage || !canvas) {
+    return () => {
+      document.body.classList.remove("projects-page", "projects-stack-mode");
+    };
+  }
 
   const STACK_BREAKPOINT = 900;
   const ITEM_W = 240;
@@ -40,7 +122,6 @@ export function initInfiniteGallery() {
   let expandedEl = null;
   let originalRect = null;
   let stackMode = false;
-  let tickerAttached = false;
 
   const cellPool = new Map();
 
@@ -60,10 +141,13 @@ export function initInfiniteGallery() {
   if (activeToolFilter) {
     const hud = document.querySelector(".gallery-hud");
     if (hud) {
+      hud.querySelectorAll(".gallery-filter-badge").forEach((b) => b.remove());
       hud.style.pointerEvents = "auto";
       const badge = document.createElement("a");
-      badge.href = "projects.html";
-      badge.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--mui-primary);color:#fff;font-weight:700;text-decoration:none;";
+      badge.className = "gallery-filter-badge";
+      badge.href = pagePath("projects/");
+      badge.style.cssText =
+        "display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--mui-primary);color:#fff;font-weight:700;text-decoration:none;";
       badge.innerHTML = `<span>filter: ${activeToolFilter}</span><span aria-hidden="true">✕</span>`;
       hud.prepend(badge);
     }
@@ -134,8 +218,21 @@ export function initInfiniteGallery() {
     );
   }
 
-  function closeStackModal() {
+  function closeStackModal(instant = false) {
     if (!isExpanded) return;
+    if (instant) {
+      modalBackdrop.classList.remove("is-open");
+      gsap.set(modalBackdrop, { opacity: 0 });
+      const centerSlot = document.getElementById("split-center-slot");
+      if (centerSlot) {
+        centerSlot.innerHTML = "";
+        centerSlot.classList.remove("is-filled");
+      }
+      document.body.style.backgroundColor = "";
+      activeEl = null;
+      isExpanded = false;
+      return;
+    }
     gsap.to(".split-col, .split-center-slot", {
       opacity: 0,
       y: 12,
@@ -153,7 +250,7 @@ export function initInfiniteGallery() {
           centerSlot.innerHTML = "";
           centerSlot.classList.remove("is-filled");
         }
-        document.body.style.backgroundColor = "var(--cream)";
+        document.body.style.backgroundColor = "";
         activeEl = null;
         isExpanded = false;
       },
@@ -167,7 +264,7 @@ export function initInfiniteGallery() {
     viewport.classList.add("is-stack");
     gsap.set(zoomStage, { clearProps: "transform" });
 
-    PROJECTS_DATA.forEach((project, i) => {
+    ACTIVE_PROJECTS.forEach((project, i) => {
       const el = document.createElement("div");
       el.className = "gallery-cell stack-card";
       el.dataset.projectId = project.id;
@@ -184,7 +281,7 @@ export function initInfiniteGallery() {
       cellPool.set(`stack-${project.id}`, el);
     });
 
-    if (coordsEl) coordsEl.textContent = `${PROJECTS_DATA.length} project${PROJECTS_DATA.length === 1 ? "" : "s"}`;
+    if (coordsEl) coordsEl.textContent = `${ACTIVE_PROJECTS.length} project${ACTIVE_PROJECTS.length === 1 ? "" : "s"}`;
   }
 
   function createCellElement(gx, gy) {
@@ -204,7 +301,7 @@ export function initInfiniteGallery() {
 
     el.addEventListener("mouseleave", () => {
       if (isExpanded) return;
-      document.body.style.backgroundColor = "var(--cream)";
+      document.body.style.backgroundColor = "";
     });
 
     el.addEventListener("click", () => {
@@ -270,7 +367,7 @@ export function initInfiniteGallery() {
     const nextStack = isStackViewport();
     if (!force && nextStack === stackMode) return;
     if (isExpanded) {
-      if (stackMode) closeStackModal();
+      if (stackMode) closeStackModal(true);
       else closeExpandedCard(true);
     }
     if (nextStack) buildStickerStack();
@@ -331,7 +428,7 @@ export function initInfiniteGallery() {
     });
   });
 
-  window.addEventListener("pointermove", (e) => {
+  const onWindowPointerMove = (e) => {
     if (!isDragging || stackMode) return;
     const dx = e.clientX - startPointerX;
     const dy = e.clientY - startPointerY;
@@ -339,7 +436,7 @@ export function initInfiniteGallery() {
 
     targetX = dragStartTargetX - dx * 1.15;
     targetY = dragStartTargetY - dy * 1.15;
-  });
+  };
 
   function endDrag() {
     if (!isDragging) return;
@@ -354,6 +451,7 @@ export function initInfiniteGallery() {
     });
   }
 
+  window.addEventListener("pointermove", onWindowPointerMove);
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
@@ -368,21 +466,19 @@ export function initInfiniteGallery() {
     { passive: false }
   );
 
-  if (!tickerAttached) {
-    tickerAttached = true;
-    gsap.ticker.add(() => {
-      if (stackMode || isExpanded) return;
-      targetX += edgeVelX;
-      targetY += edgeVelY;
-      offsetX += (targetX - offsetX) * 0.12;
-      offsetY += (targetY - offsetY) * 0.12;
-      updateVirtualGrid();
+  const tickerFn = () => {
+    if (stackMode || isExpanded) return;
+    targetX += edgeVelX;
+    targetY += edgeVelY;
+    offsetX += (targetX - offsetX) * 0.12;
+    offsetY += (targetY - offsetY) * 0.12;
+    updateVirtualGrid();
 
-      if (coordsEl) {
-        coordsEl.textContent = `x: ${Math.round(offsetX)} · y: ${Math.round(offsetY)}`;
-      }
-    });
-  }
+    if (coordsEl) {
+      coordsEl.textContent = `x: ${Math.round(offsetX)} · y: ${Math.round(offsetY)}`;
+    }
+  };
+  gsap.ticker.add(tickerFn);
 
   function expandCardToCenter(el, project) {
     isExpanded = true;
@@ -444,7 +540,7 @@ export function initInfiniteGallery() {
     if (!isExpanded) return;
 
     if (stackMode) {
-      closeStackModal();
+      closeStackModal(instant);
       return;
     }
 
@@ -460,7 +556,7 @@ export function initInfiniteGallery() {
       activeEl = null;
       originalRect = null;
       isExpanded = false;
-      document.body.style.backgroundColor = "var(--cream)";
+      document.body.style.backgroundColor = "";
     };
 
     if (instant) {
@@ -501,21 +597,39 @@ export function initInfiniteGallery() {
     });
   }
 
-  if (modalCloseBtn) modalCloseBtn.addEventListener("click", () => closeExpandedCard());
-  if (modalBackdrop) {
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeExpandedCard();
-    });
-  }
-  window.addEventListener("keydown", (e) => {
+  const onModalCloseClick = () => closeExpandedCard();
+  const onBackdropClick = (e) => {
+    if (e.target === modalBackdrop) closeExpandedCard();
+  };
+  const onKeyDown = (e) => {
     if (e.key === "Escape" && isExpanded) closeExpandedCard();
-  });
+  };
 
   let resizeTimer = null;
-  window.addEventListener("resize", () => {
+  const onResize = () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => syncMode(false), 160);
-  });
+  };
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", onModalCloseClick);
+  if (modalBackdrop) modalBackdrop.addEventListener("click", onBackdropClick);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("resize", onResize);
 
   syncMode(true);
+
+  return function cleanupGallery() {
+    clearTimeout(resizeTimer);
+    gsap.ticker.remove(tickerFn);
+    window.removeEventListener("pointermove", onWindowPointerMove);
+    window.removeEventListener("pointerup", endDrag);
+    window.removeEventListener("pointercancel", endDrag);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("resize", onResize);
+    if (modalCloseBtn) modalCloseBtn.removeEventListener("click", onModalCloseClick);
+    if (modalBackdrop) modalBackdrop.removeEventListener("click", onBackdropClick);
+    if (isExpanded) closeExpandedCard(true);
+    document.body.style.backgroundColor = "";
+    document.body.classList.remove("projects-page", "projects-stack-mode");
+  };
 }

@@ -1,61 +1,43 @@
-// Interactive Footer: Copy Email .pla Pill + Mini Confetti + Draggable/Wiggling Wordmark Stickers
+// Interactive Footer: deckerj-styled Gmail + Copy Pill (black "Copied!" 5s, zero confetti) + Draggable Stickers + Back-to-Top
 export function initFooter() {
+  const mailPill = document.getElementById("footer-mail-pill");
   const copyBtn = document.getElementById("footer-copy-email");
   const stickers = document.querySelectorAll(".footer-sticker");
+  const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1&to=hanniel404btw@gmail.com";
 
+  let resetTimer = null;
+
+  // Tapping anywhere on the deckerj-styled email pill (except the Copy button) opens Gmail with recipient pre-filled
+  if (mailPill) {
+    mailPill.addEventListener("click", (e) => {
+      if (e.target.closest("#footer-copy-email") || e.target.closest("a")) return;
+      window.open(GMAIL_COMPOSE_URL, "_blank", "noopener");
+    });
+  }
+
+  // Copy button inside the pill: no confetti, black "Copied!" text, 5s reset
   if (copyBtn) {
-    const labelEl = copyBtn.querySelector(".fc-status");
-    let resetTimer = null;
+    copyBtn.textContent = "Copy";
 
-    if (labelEl) labelEl.textContent = "Tap to copy email";
-
-    copyBtn.addEventListener("click", async () => {
-      const email = "hanniel404btw@gmail.com";
+    copyBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       try {
-        await navigator.clipboard.writeText(email);
+        await navigator.clipboard.writeText("hanniel404btw@gmail.com");
       } catch (_) {}
 
-      copyBtn.classList.add("is-copied", "gr");
-      if (labelEl) {
-        labelEl.innerHTML = `<svg class="fc-check-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Copied!`;
-      }
-
-      // Mini confetti pop around the pill
-      if (typeof gsap !== "undefined") {
-        const rect = copyBtn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const colors = ["#3b5bdb", "#12b886", "#fcc419", "#ef2583", "#7950f2"];
-        for (let i = 0; i < 16; i++) {
-          const dot = document.createElement("span");
-          dot.className = "footer-confetti-dot";
-          dot.style.background = colors[i % colors.length];
-          dot.style.left = `${cx}px`;
-          dot.style.top = `${cy}px`;
-          document.body.appendChild(dot);
-          const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
-          const dist = 42 + Math.random() * 58;
-          gsap.to(dot, {
-            x: Math.cos(ang) * dist,
-            y: Math.sin(ang) * dist - 14,
-            scale: 0,
-            opacity: 0,
-            duration: 0.7 + Math.random() * 0.25,
-            ease: "power2.out",
-            onComplete: () => dot.remove(),
-          });
-        }
-      }
+      copyBtn.classList.add("is-copied");
+      copyBtn.textContent = "Copied!";
 
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
-        copyBtn.classList.remove("is-copied", "gr");
-        if (labelEl) labelEl.textContent = "Tap to copy email";
+        copyBtn.classList.remove("is-copied");
+        copyBtn.textContent = "Copy";
       }, 5000);
     });
   }
 
-  // Draggable + hover-wiggling GIF stickers around the oversized wordmark
+  // Draggable GIF stickers around the oversized wordmark
   stickers.forEach((sticker) => {
     let dragging = false;
     let startX = 0;
@@ -97,20 +79,29 @@ export function initFooter() {
   });
 
   const backTopBtn = document.getElementById("footer-back-top");
+  const scroller = document.getElementById("page-container");
+
+  const updateBackTopVisibility = () => {
+    if (!backTopBtn) return;
+    const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
+    const threshold = window.innerHeight * 0.35;
+    backTopBtn.classList.toggle("is-visible", scrollTop > threshold);
+  };
+
+  const onBackTopClick = () => {
+    if (window.hannielLenis) {
+      window.hannielLenis.scrollTo(0);
+    } else {
+      (scroller || window).scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   if (backTopBtn) {
-    const scroller = document.getElementById("page-container");
-
-    const updateBackTopVisibility = () => {
-      const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
-      const threshold = window.innerHeight * 0.35;
-      backTopBtn.classList.toggle("is-visible", scrollTop > threshold);
-    };
-
     if (scroller) scroller.addEventListener("scroll", updateBackTopVisibility, { passive: true });
     window.addEventListener("scroll", updateBackTopVisibility, { passive: true });
     window.addEventListener("resize", updateBackTopVisibility, { passive: true });
+    backTopBtn.addEventListener("click", onBackTopClick);
 
-    // Hook into Lenis even if Lenis initializes right after initFooter()
     const attachLenis = () => {
       if (window.hannielLenis && typeof window.hannielLenis.on === "function") {
         window.hannielLenis.on("scroll", updateBackTopVisibility);
@@ -119,13 +110,16 @@ export function initFooter() {
     attachLenis();
     setTimeout(attachLenis, 120);
     updateBackTopVisibility();
-
-    backTopBtn.addEventListener("click", () => {
-      if (window.hannielLenis) {
-        window.hannielLenis.scrollTo(0);
-      } else {
-        (scroller || window).scrollTo({ top: 0, behavior: "smooth" });
-      }
-    });
   }
+
+  return function cleanupFooter() {
+    clearTimeout(resetTimer);
+    if (scroller) scroller.removeEventListener("scroll", updateBackTopVisibility);
+    window.removeEventListener("scroll", updateBackTopVisibility);
+    window.removeEventListener("resize", updateBackTopVisibility);
+    if (backTopBtn) {
+      backTopBtn.removeEventListener("click", onBackTopClick);
+      backTopBtn.classList.remove("is-visible");
+    }
+  };
 }

@@ -1,36 +1,45 @@
-// Trapdoor menu: Home + Projects + Process + Contact
+// Trapdoor menu: Home + Projects + Process + Contact + Download CV
 import { navigateWithTransition } from "./transitions.js";
+import { assetPath, isProjectsRoute, pagePath } from "./paths.js";
 
-const MENU_ITEMS = [
-  {
-    label: "Home",
-    href: "index.html",
-    personality: "handwriting",
-    tag: "01 / index",
-    previewTitle: "404 & cream minimalism",
-  },
-  {
-    label: "Projects",
-    href: "projects.html",
-    personality: "gothic",
-    tag: "02 / the work",
-    previewTitle: "Chubbitz, Paper & Type",
-  },
-  {
-    label: "Process",
-    href: "index.html#sec-ch2",
-    personality: "serif",
-    tag: "03 / how i work",
-    previewTitle: "Brief to launch, step by step",
-  },
-  {
-    label: "Contact",
-    href: "index.html#site-footer",
-    personality: "bubbly",
-    tag: "04 / say hi",
-    previewTitle: "Open for cool builds",
-  },
-];
+function getMenuItems() {
+  return [
+    {
+      label: "Home",
+      href: pagePath(""),
+      routeKey: "home",
+      personality: "handwriting",
+      tag: "01 / index",
+      previewTitle: "404 & cream minimalism",
+    },
+    {
+      label: "Projects",
+      href: pagePath("projects/"),
+      routeKey: "projects",
+      personality: "gothic",
+      tag: "02 / the work",
+      previewTitle: "Chubbitz, Paper & Type",
+    },
+    {
+      label: "Process",
+      href: pagePath("#sec-ch2"),
+      routeKey: "home",
+      hash: "sec-ch2",
+      personality: "serif",
+      tag: "03 / how i work",
+      previewTitle: "Messy brief to living site",
+    },
+    {
+      label: "Contact",
+      href: pagePath("#site-footer"),
+      routeKey: "home",
+      hash: "site-footer",
+      personality: "bubbly",
+      tag: "04 / say hi",
+      previewTitle: "Open for cool builds",
+    },
+  ];
+}
 
 function splitChars(text) {
   return text
@@ -46,6 +55,8 @@ function renderLinkItem(item, idx) {
       href="${item.href}"
       class="menu-link-item"
       data-index="${idx}"
+      data-route-key="${item.routeKey}"
+      data-hash="${item.hash || ""}"
       data-personality="${item.personality}"
     >
       <span class="menu-link-mask">
@@ -63,6 +74,7 @@ export function initMenuDrawer() {
   const pageContainer = document.getElementById("page-container");
   if (!pageContainer) return;
 
+  const MENU_ITEMS = getMenuItems();
   let menuEl = document.getElementById("trapdoor-menu");
   let previewFloat = document.getElementById("menu-preview-float");
 
@@ -88,9 +100,13 @@ export function initMenuDrawer() {
       </div>
 
       <div class="trapdoor-contact-row">
-        <span>say hi, hanniel404btw</span>
+        <span>say hi · hanniel404btw</span>
         <div class="trapdoor-contact-links">
-          <a href="mailto:hanniel404btw@gmail.com">hanniel404btw@gmail.com</a>
+          <a href="${assetPath("assets/Hanniel-CV.pdf")}" download="Hanniel-CV.pdf" class="trapdoor-cv-pill">
+            <span>Download CV</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=hanniel404btw@gmail.com" target="_blank" rel="noopener">hanniel404btw@gmail.com</a>
           <a href="https://github.com/hanniel404btw" target="_blank" rel="noopener">github.com/hanniel404btw</a>
         </div>
       </div>
@@ -156,15 +172,11 @@ export function initMenuDrawer() {
       e.preventDefault();
       toggleMenu(false);
 
-      const [path, hash] = href.split("#");
-      const here = location.pathname.split("/").pop() || "index.html";
-      const target = path || here;
-      const samePage =
-        target === here ||
-        (target === "index.html" && (here === "" || /(^|\/)index\.html?$/.test(location.pathname))) ||
-        (target === "projects.html" && /projects\.html$/.test(location.pathname));
+      const targetRoute = item.dataset.routeKey;
+      const hash = item.dataset.hash;
+      const currentRoute = isProjectsRoute(window.location.pathname) ? "projects" : "home";
 
-      if (samePage) {
+      if (targetRoute === currentRoute) {
         setTimeout(() => {
           if (hash) {
             if (window.__hannielScrollToHash) window.__hannielScrollToHash(hash);
@@ -182,9 +194,13 @@ export function initMenuDrawer() {
       }
 
       if (hash) {
-        try { sessionStorage.setItem("hanniel_scroll_to", hash); } catch (_) {}
+        try {
+          sessionStorage.setItem("hanniel_scroll_to", hash);
+        } catch (_) {}
       }
-      navigateWithTransition(href);
+      setTimeout(() => {
+        navigateWithTransition(href);
+      }, 180);
     });
   });
 

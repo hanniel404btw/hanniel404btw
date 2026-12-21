@@ -1,13 +1,14 @@
 // Lightweight Creamy Pastel Spring-Trail Canvas Background for Hero
-// Renders at 0.5x scale (blurred via GPU CSS filter) and pauses automatically when offscreen.
+// Renders at 0.45x scale (blurred via GPU CSS filter) and pauses automatically when offscreen.
 export function initHeroFluidGradient() {
   const container = document.getElementById("dj-hero");
   const canvasHost = document.getElementById("hero-fluid-canvas");
-  if (!container || !canvasHost) return;
+  if (!container || !canvasHost) return () => {};
 
+  canvasHost.innerHTML = "";
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return;
+  if (!ctx) return () => {};
   canvasHost.appendChild(canvas);
 
   const SCALE = 0.45;
@@ -41,16 +42,24 @@ export function initHeroFluidGradient() {
   }
 
   container.addEventListener("click", (e) => updateMousePosition(e.clientX, e.clientY));
-  container.addEventListener("mousemove", (e) => {
-    mouseMoved = true;
-    updateMousePosition(e.clientX, e.clientY);
-  }, { passive: true });
-  container.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches[0]) {
+  container.addEventListener(
+    "mousemove",
+    (e) => {
       mouseMoved = true;
-      updateMousePosition(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: true });
+      updateMousePosition(e.clientX, e.clientY);
+    },
+    { passive: true }
+  );
+  container.addEventListener(
+    "touchmove",
+    (e) => {
+      if (e.touches && e.touches[0]) {
+        mouseMoved = true;
+        updateMousePosition(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    },
+    { passive: true }
+  );
 
   let gradient = null;
   function setupCanvas() {
@@ -95,7 +104,6 @@ export function initHeroFluidGradient() {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Batch into 4 tapered bands instead of 35 separate stroke() calls per frame
     const bands = 4;
     const segLen = Math.floor((trail.length - 1) / bands);
     for (let b = 0; b < bands; b++) {
@@ -115,15 +123,26 @@ export function initHeroFluidGradient() {
     rafId = window.requestAnimationFrame(update);
   }
 
+  let io = null;
   if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      isVisible = entries[0] ? entries[0].isIntersecting : true;
-      if (isVisible && !rafId) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    }, { threshold: 0.01 });
+    io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0] ? entries[0].isIntersecting : true;
+        if (isVisible && !rafId) {
+          rafId = window.requestAnimationFrame(update);
+        }
+      },
+      { threshold: 0.01 }
+    );
     io.observe(container);
   }
 
   rafId = window.requestAnimationFrame(update);
+
+  return function cleanupHeroFluid() {
+    isVisible = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (io) io.disconnect();
+    window.removeEventListener("resize", setupCanvas);
+  };
 }

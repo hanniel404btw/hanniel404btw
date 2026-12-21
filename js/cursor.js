@@ -1,5 +1,5 @@
 // Real Mouse Custom Cursor: Theme-Aware Cobalt Sticker Pointer + Trailing "you" Pill (Module D)
-// Automatically hidden on mobile screens (<=820px) and when mouse leaves the viewport.
+// Shrinks on any mouse press and stays shrunk until release; right-click waves in user cursor color.
 export function initCustomCursor() {
   const hasFinePointer =
     window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
@@ -65,8 +65,8 @@ export function initCustomCursor() {
       <svg class="uc-svg uc-wave" viewBox="0 0 36 36" aria-hidden="true" style="display:none;width:34px;height:34px;overflow:visible;transform-origin:18px 28px;">
         <path
           d="M12 20V9a2.2 2.2 0 0 1 4.4 0v7.5m0-9.5a2.2 2.2 0 0 1 4.4 0v9.5m0-7.5a2.2 2.2 0 0 1 4.4 0v8m0-4.5a2.1 2.1 0 0 1 4.2 0v7.2c0 6.2-4.6 10.3-10.6 10.3-4.7 0-7.8-2.6-9.5-6.6l-2.1-4.8a2.1 2.1 0 0 1 3.7-2l1.1 1.9"
-          fill="#FFFFFF"
-          stroke="#111111"
+          fill="var(--user-cursor-fill)"
+          stroke="var(--user-cursor-stroke)"
           stroke-width="2.6"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -85,9 +85,10 @@ export function initCustomCursor() {
   }
 
   function isDesktop() {
-    return window.innerWidth > 820 && (
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
-      window.matchMedia("(any-pointer: fine)").matches
+    return (
+      window.innerWidth > 820 &&
+      (window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+        window.matchMedia("(any-pointer: fine)").matches)
     );
   }
 
@@ -111,6 +112,9 @@ export function initCustomCursor() {
   let settleTimer = null;
   let isWaving = false;
   let isGrabbing = false;
+  let isPressed = false;
+  let hoverBaseScale = 1;
+  let lastHoverMode = "arrow";
   let waveTimeout = null;
 
   const svgs = {
@@ -125,6 +129,12 @@ export function initCustomCursor() {
     Object.entries(svgs).forEach(([k, el]) => {
       if (el) el.style.display = k === mode ? "block" : "none";
     });
+  }
+
+  function applyScale(duration = 0.16, ease = "back.out(1.8)") {
+    const targetScale = isPressed ? 0.78 : hoverBaseScale;
+    gsap.to(arrow, { scale: targetScale, duration, ease, overwrite: "auto" });
+    gsap.to(pill, { scale: isPressed ? 0.92 : 1, duration, ease: "power2.out", overwrite: "auto" });
   }
 
   function handlePointerMove(e) {
@@ -157,55 +167,78 @@ export function initCustomCursor() {
   window.addEventListener("mousemove", handlePointerMove, { passive: true });
 
   document.addEventListener("mouseleave", () => setVisible(false));
-  window.addEventListener("blur", () => setVisible(false));
+  window.addEventListener("blur", () => {
+    isPressed = false;
+    isGrabbing = false;
+    applyScale(0.14);
+    setVisible(false);
+  });
   window.addEventListener("resize", () => {
     if (!isDesktop()) setVisible(false);
   });
 
   document.addEventListener("mouseover", (e) => {
     if (isWaving || isGrabbing) return;
-    gsap.killTweensOf(arrow, "scale");
-    const grabbable = e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker");
-    const clickable = e.target.closest("a, button, [role='button'], .ch1-pill, .ap-steps span, .egg-trigger, .gallery-cell");
+    const grabbable = e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker, [data-tb-item]");
+    const clickable = e.target.closest(
+      "a, button, [role='button'], .ch1-pill, .wl-b.is-oval, #wlBrain, .egg-trigger, .gallery-cell"
+    );
     const textable = e.target.closest("input, textarea, p, h1, h2, h3");
 
     if (grabbable && !e.target.closest("#pill-hamburger")) {
-      setCursorMode("grab");
-      gsap.to(arrow, { scale: 1.06, duration: 0.2, ease: "back.out(1.6)" });
+      lastHoverMode = clickable ? "point" : "grab";
+      hoverBaseScale = 1.06;
     } else if (clickable) {
-      setCursorMode("point");
-      gsap.to(arrow, { scale: 1.12, duration: 0.22, ease: "back.out(1.6)" });
+      lastHoverMode = "point";
+      hoverBaseScale = 1.1;
     } else if (textable) {
-      setCursorMode("text");
-      gsap.to(arrow, { scale: 1, duration: 0.18 });
+      lastHoverMode = "text";
+      hoverBaseScale = 1;
     } else {
-      setCursorMode("arrow");
-      gsap.to(arrow, { scale: 1, duration: 0.2 });
+      lastHoverMode = "arrow";
+      hoverBaseScale = 1;
+    }
+
+    setCursorMode(lastHoverMode);
+    if (!isPressed) {
+      applyScale(0.2);
     }
   });
 
-  document.addEventListener("pointerdown", (e) => {
-    if (e.button === 2 || isWaving) return;
-    const grabbable = e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker, .ah-btn");
-    if (grabbable && !e.target.closest("#pill-hamburger")) {
-      isGrabbing = true;
-      setCursorMode("grab");
-      pill.textContent = "grab";
-      gsap.to(arrow, { scale: 0.88, duration: 0.14 });
-    }
-  });
+  // Shrink on ANY mouse button press (click, hold, or drag) and stay shrunk until release
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      if ((e.pointerType && e.pointerType !== "mouse") || e.button === 2 || !isDesktop()) return;
+      isPressed = true;
+      const grabbable = e.target && e.target.closest && e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker");
+      if (grabbable && !e.target.closest("#pill-hamburger") && !isWaving) {
+        isGrabbing = true;
+        setCursorMode("grab");
+        pill.textContent = "grab";
+      }
+      applyScale(0.09, "power2.out");
+    },
+    { capture: true }
+  );
 
-  window.addEventListener("pointerup", () => {
-    if (!isGrabbing) return;
-    isGrabbing = false;
-    if (!isWaving) {
-      pill.textContent = "you";
-      setCursorMode("arrow");
-      gsap.to(arrow, { scale: 1, duration: 0.18 });
+  function releasePress() {
+    if (!isPressed && !isGrabbing) return;
+    isPressed = false;
+    if (isGrabbing) {
+      isGrabbing = false;
+      if (!isWaving) {
+        pill.textContent = "you";
+        setCursorMode(lastHoverMode);
+      }
     }
-  });
+    applyScale(0.2, "back.out(2.1)");
+  }
 
-  // Easter Egg: Right-click to wave your own cursor!
+  window.addEventListener("pointerup", releasePress, { capture: true });
+  window.addEventListener("pointercancel", releasePress, { capture: true });
+
+  // Easter Egg: Right-click to wave your own cursor in your cursor color!
   window.addEventListener("contextmenu", (e) => {
     if (!isDesktop()) return;
     e.preventDefault();
@@ -220,8 +253,8 @@ export function initCustomCursor() {
     );
     waveTimeout = setTimeout(() => {
       isWaving = false;
-      pill.textContent = "you";
-      setCursorMode("arrow");
+      pill.textContent = isGrabbing ? "grab" : "you";
+      setCursorMode(isGrabbing ? "grab" : lastHoverMode);
       gsap.set(svgs.wave, { rotation: 0 });
     }, 1400);
   });
@@ -230,7 +263,7 @@ export function initCustomCursor() {
   const HAT_SVGS = {
     none: "",
     crown: `<svg width="20" height="14" viewBox="0 0 24 16"><path d="M2 14L4 4l5 5 3-7 3 7 5-5 2 10z" fill="#FCC419" stroke="#111111" stroke-width="2" stroke-linejoin="round"/></svg>`,
-    cap: `<svg width="20" height="14" viewBox="0 0 24 16"><path d="M3 13C3 6 7 2 12 2s9 4 9 11z" fill="#3B5BDB" stroke="#111111" stroke-width="2"/><rect x="2" y="11" width="20" height="4" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/></svg>`,
+    cap: `<svg width="20" height="14" viewBox="0 0 24 16"><path d="M3 13C3 6 7 2 12 2s9 4 9 11z" fill="var(--user-cursor-fill)" stroke="#111111" stroke-width="2"/><rect x="2" y="11" width="20" height="4" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/></svg>`,
     halo: `<svg width="20" height="10" viewBox="0 0 24 12"><ellipse cx="12" cy="6" rx="9" ry="3.5" fill="none" stroke="#FCC419" stroke-width="2.5"/></svg>`,
   };
 
@@ -243,14 +276,18 @@ export function initCustomCursor() {
     setForced(mode) {
       if (mode === "grabbing") {
         isGrabbing = true;
+        isPressed = true;
         setCursorMode("grab");
         pill.textContent = "grab";
-        gsap.to(arrow, { scale: 0.9, duration: 0.18 });
+        applyScale(0.12, "power2.out");
       } else {
         isGrabbing = false;
-        pill.textContent = "you";
-        setCursorMode("arrow");
-        gsap.to(arrow, { scale: 1, duration: 0.18 });
+        isPressed = false;
+        if (!isWaving) {
+          pill.textContent = "you";
+          setCursorMode(lastHoverMode);
+        }
+        applyScale(0.18, "back.out(2)");
       }
     },
   };

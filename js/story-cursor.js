@@ -1,4 +1,6 @@
 // Tailless Theme-Aware Story Cursor + Pointing Hand + Live DOM Element Targeting + 15s/5s Timers + Avoidance
+import { assetPath } from "./paths.js";
+
 if (typeof ScrollTrigger !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
@@ -59,7 +61,7 @@ export function initStoryCursor(options = {}) {
     follower.className = "story-follower";
     follower.innerHTML = `
       <div class="story-pfp" id="story-pfp">
-        <img src="assets/profile.png" alt="Hanniel" onerror="this.style.display='none'" />
+        <img src="${assetPath("assets/profile.png")}" alt="Hanniel" onerror="this.style.display='none'" />
       </div>
       <div class="story-bubble-stack" id="story-bubble-stack"></div>
     `;
@@ -368,7 +370,7 @@ export function initStoryCursor(options = {}) {
         <span></span><span></span><span></span>
       </span>
       <span class="story-bubble-text" style="display:none;"></span>
-      <img class="doodle-smiley" src="assets/Slightly Smiling Face.gif" style="display:none;" alt="" />
+      <img class="doodle-smiley" src="${assetPath("assets/Slightly Smiling Face.gif")}" style="display:none;" alt="" />
     `;
     bubbleStack.appendChild(newBubble);
     currentBubble = newBubble;
@@ -636,7 +638,7 @@ export function initStoryCursor(options = {}) {
       trigger: "#sec-ai",
       start: "top 40%",
       end: "bottom 40%",
-      targetSelector: "#aiThoughtful",
+      targetSelector: ".i-direct-card",
       scale: () => 0.95,
       idle: 0.22,
       pointer: "point",
@@ -647,7 +649,7 @@ export function initStoryCursor(options = {}) {
       trigger: "#site-footer",
       start: "top 80%",
       end: "bottom bottom",
-      targetSelector: "#footer-copy-email",
+      targetSelector: "#footer-mail-pill",
       scale: () => 0.95,
       idle: 0.4,
       pointer: "point",
@@ -657,6 +659,7 @@ export function initStoryCursor(options = {}) {
   ];
 
   let stepAsideTimer = null;
+  let storyTriggers = [];
 
   function activateStop(stop, idx) {
     if (!introPlayed || menuOpen) return;
@@ -686,21 +689,53 @@ export function initStoryCursor(options = {}) {
     }
   }
 
-  TOUR_STOPS.forEach((stop, idx) => {
-    const el = document.querySelector(stop.trigger);
-    if (!el) return;
-
-    ScrollTrigger.create({
-      trigger: el,
-      scroller: scroller || window,
-      start: stop.start,
-      end: stop.end,
-      onEnter: () => activateStop(stop, idx),
-      onEnterBack: () => activateStop(stop, idx),
+  function bindTourStops() {
+    storyTriggers.forEach((t) => t.kill());
+    storyTriggers = [];
+    const curScroller = document.getElementById("page-container");
+    TOUR_STOPS.forEach((stop, idx) => {
+      const el = document.querySelector(stop.trigger);
+      if (!el) return;
+      storyTriggers.push(
+        ScrollTrigger.create({
+          trigger: el,
+          scroller: curScroller || window,
+          start: stop.start,
+          end: stop.end,
+          onEnter: () => activateStop(stop, idx),
+          onEnterBack: () => activateStop(stop, idx),
+        })
+      );
     });
-  });
+  }
 
-  ScrollTrigger.refresh();
+  if (!isSubpage) {
+    bindTourStops();
+    ScrollTrigger.refresh();
+  }
+
+  window.__hannielSetStoryMode = (subpageMode) => {
+    clearTimeout(stepAsideTimer);
+    storyTriggers.forEach((t) => t.kill());
+    storyTriggers = [];
+    activeSectionStop = null;
+    if (subpageMode) {
+      introPlayed = true;
+      setPointerMode("arrow");
+      gsap.to(state, {
+        ax: window.innerWidth * 0.86,
+        ay: window.innerHeight * 0.24,
+        scale: 0.92,
+        idleAmp: 0.65,
+        driftX: 0,
+        driftY: 0,
+        duration: 0.5,
+        ease: "power2.out",
+      });
+    } else {
+      bindTourStops();
+    }
+  };
 
   window.addEventListener("hanniel:ch1-state", (e) => {
     if (!e.detail || !introPlayed || menuOpen || isNapping) return;

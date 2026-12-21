@@ -26,7 +26,7 @@ export function initOdometerLoader() {
   if (!skipLoader && document.referrer) {
     try {
       const ref = new URL(document.referrer);
-      if (ref.origin === window.location.origin && /projects\.html/i.test(ref.pathname)) {
+      if (ref.origin === window.location.origin && /\/projects(\/|$|\.html)/i.test(ref.pathname)) {
         skipLoader = true;
       }
     } catch (_) {}

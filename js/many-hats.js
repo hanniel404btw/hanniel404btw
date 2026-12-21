@@ -1,119 +1,12 @@
-// Many Hats, One Job (Ported from deckerj.com #what / craftTrack, scoped to #page-container)
+// Process Section: From Messy Brief to Living Website (No dashboards — playful creative brand & interactive web canvas)
+import { assetPath } from "./paths.js";
+
 export function initManyHats() {
   const track = document.getElementById("craftTrack");
   const pin = document.getElementById("craftPin");
   const fbody = document.getElementById("fbody");
   const scroller = document.getElementById("page-container");
-  if (!track || !pin || !fbody) return;
-
-  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
-  const NOTES = [
-    ["Board", "Activation is down 4.8% QoQ. What do we do?", [5, 7], [21.5, 43], "+6.1%", "activation, next quarter"],
-    ["CFO", "Where is my money? is 40% of support tickets.", [58, 6], [96, 36], "-38%", "of those tickets"],
-    ["Product", "New launch in Q3. Same app, zero bloat.", [66, 36], [15, 37], "Q3", "shipped on time, 0 forks"],
-    ["CEO", "Users churn right after their first transfer.", [24, 38], [96, 92], "+11%", "D30 retention"],
-    ["Data", "Users who see the trend return 2x more often.", [7, 68], [51, 61], "2.3x", "weekly returning users"],
-    ["Mobile", "Three regions, one clean responsive system.", [52, 70], [82, 5], "3 -> 1", "unified design system"],
-  ];
-
-  const NOISE = [
-    ["IV", "#111111", "Investor", "Can we add AI? Everyone has AI.", [36, -6]],
-    ["SA", "#f76b15", "Sales", "Big client wants a custom dashboard by Monday.", [78, 16]],
-    ["MK", "#e5484d", "Marketing", "A competitor launched a new page. Copy it?", [-6, 28]],
-    ["GR", "#30a46c", "Growth", "Popup with a limited offer on every page.", [40, 22]],
-    ["BD", "#8e4ec6", "Partnerships", "Partner wants their logo everywhere.", [82, 54]],
-    ["PM", "#0091ff", "PM", "Ship by Friday. This Friday.", [30, 57]],
-    ["OP", "#6e56cf", "Ops", "Just one more onboarding step. Only one.", [-4, 50]],
-    ["EN", "#12a594", "Eng lead", "Rewrite it in a new framework first?", [62, 88]],
-    ["EX", "#5b5bd6", "Exec", "Do we really need research for this?", [14, 90]],
-    ["RS", "#d6409f", "Regional", "Can our market get its own version?", [86, 84]],
-    ["LG", "#a0a09a", "Legal", "Add a 12-point disclaimer above the fold.", [46, 43]],
-  ];
-
-  const IC = {
-    home: '<path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
-    pay: '<path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5h13"/><path d="m17 13 3.5 3.5L17 20"/><path d="M20.5 16.5h-13"/>',
-    card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>',
-    chart: '<path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/>',
-    invest: '<path d="m3.5 16.5 5.5-5.5 4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/>',
-    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>',
-    bell: '<path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 1.5h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
-    plus: '<path d="M12 5.5v13M5.5 12h13"/>',
-    send: '<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
-    conv: '<path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5h13"/><path d="m17 13 3.5 3.5L17 20"/><path d="M20.5 16.5h-13"/>',
-    check: '<path d="m6 12.5 4 4 8-9"/>',
-    repeat: '<path d="m17 3 3.5 3.5L17 10"/><path d="M3.5 12v-1A4.5 4.5 0 0 1 8 6.5h12.5"/><path d="m7 21-3.5-3.5L7 14"/><path d="M20.5 12v1a4.5 4.5 0 0 1-4.5 4.5H3.5"/>',
-    shield: '<path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
-    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>',
-    spark: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><path d="m7 7 2 2M15 15l2 2M17 7l-2 2M9 15l-2 2"/>',
-    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11"/><path d="M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/>',
-    more: '<circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="12" r="1" fill="currentColor"/>',
-  };
-  const ic = (n, c = "") => `<svg class="f-ic ${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
-
-  const FLAG = {
-    gh: '<rect width="28" height="9.3" fill="#cf0921"/><rect y="9.3" width="28" height="9.4" fill="#fcd20f"/><rect y="18.7" width="28" height="9.3" fill="#006b3f"/><path d="M14 10.6l1 2.6h2.7l-2.2 1.6.8 2.6-2.3-1.6-2.3 1.6.8-2.6-2.2-1.6H13z" fill="#111"/>',
-    us: '<rect width="28" height="28" fill="#fff"/>' + [0, 2, 4, 6, 8, 10, 12].map((k) => `<rect y="${k * 2.154}" width="28" height="2.154" fill="#d62a3a"/>`).join("") + '<rect width="14" height="15.1" fill="#21307a"/>',
-    eu: '<rect width="28" height="28" fill="#2341b8"/>' + [...Array(12)].map((_, k) => `<circle cx="${(14 + 6.6 * Math.cos((k * Math.PI) / 6)).toFixed(2)}" cy="${(14 + 6.6 * Math.sin((k * Math.PI) / 6)).toFixed(2)}" r="1.15" fill="#ffd23f"/>`).join(""),
-    uk: '<rect width="28" height="28" fill="#21307a"/><path d="M0 0 28 28M28 0 0 28" stroke="#fff" stroke-width="5"/><path d="M0 0 28 28M28 0 0 28" stroke="#d62a3a" stroke-width="1.6"/><path d="M14 0v28M0 14h28" stroke="#fff" stroke-width="7"/><path d="M14 0v28M0 14h28" stroke="#d62a3a" stroke-width="4"/>',
-  };
-  const flag = (k) => `<span class="f-flag f-b"><svg viewBox="0 0 28 28">${FLAG[k]}</svg></span>`;
-  const BARS = [62, 88, 54, 96, 72, 118, 84, 66, 104, 58, 78, 48];
-  const MON = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-
-  const SCREEN = `
-    <aside class="f-side"><div class="f-logo"><svg class="f-mark f-b" viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="#0f0f10"/><path d="M7 18V12a5 5 0 0 1 10 0v6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12.6" r="1.7" fill="#fff"/></svg><span class="f-x">Studio404</span></div>
-      <div class="f-nav f-on f-b">${ic("home")}<span class="f-x">Overview</span></div><div class="f-nav">${ic("pay")}<span class="f-x">Transfers</span></div><div class="f-nav">${ic("card")}<span class="f-x">Cards</span></div>
-      <div class="f-nav">${ic("chart")}<span class="f-x">Insights</span></div><div class="f-nav">${ic("invest")}<span class="f-x">Growth</span><em class="f-b">New</em></div>
-      <div class="f-foot2"><div class="f-nav">${ic("gear")}<span class="f-x">Settings</span></div><div class="f-me"><span class="f-av f-b">H4</span><span><b class="f-x">Hanniel</b><small class="f-x">Accra · GH</small></span></div></div></aside>
-    <header class="f-top"><div class="f-hi"><span class="f-x">Good morning, Hanniel</span><small><span class="f-x">Here is how the product is performing today.</span></small></div>
-      <div class="f-search f-b">${ic("search")}<span class="f-x">Search</span><kbd>Ctrl K</kbd></div>
-      <div class="f-reg f-b"><span class="f-on">GH</span><span>US</span><span>EU</span></div><span class="f-iconbtn f-b">${ic("bell")}<i></i></span></header>
-    <div class="f-grid">${"<i></i>".repeat(12)}</div>
-    <span class="f-spec" style="left:236px;top:72px">Card · 560 × 228 · r20</span>
-    <span class="f-spec" style="left:470px;top:150px">Display 46 / tabular</span>
-    <span class="f-spec" style="left:540px;top:288px">Primary action</span>
-    <span class="f-spec" style="left:812px;top:72px">Status, not a spinner</span>
-    <span class="f-spec" style="left:236px;top:316px">Trend over number</span>
-    <i class="f-red" style="left:792px;top:200px;width:16px"><span>16</span></i>
-    <section class="f-card f-b" style="left:232px;top:88px;width:560px;height:228px"><div class="f-lab f-x">Total balance</div>
-      <div class="f-big"><span class="f-x">$48,213<small>.07</small></span></div><div class="f-up f-x">↑ $1,184.20 · 2.5% this month</div>
-      <div class="f-chips"><span class="f-chip f-on f-b">USD</span><span class="f-chip f-b">GHS</span><span class="f-chip f-b">EUR</span></div>
-      <svg class="f-spark" viewBox="0 0 180 56"><path d="M0 46 C 20 44, 30 38, 45 40 S 70 30, 90 32 S 120 18, 140 20 S 165 8, 180 6" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/></svg>
-      <div class="f-trust"><span class="f-x">${ic("shield")}Protected &amp; verified</span><span class="f-x">${ic("clock")}Instant payout, zero hidden fees</span></div>
-      <div class="f-acts"><span class="f-btn2 f-pri f-b">${ic("plus")}Add funds</span><span class="f-btn2 f-b">${ic("send")}Send</span><span class="f-btn2 f-b">${ic("conv")}Convert</span></div></section>
-    <section class="f-card f-b" style="left:808px;top:88px;width:360px;height:228px"><div class="f-tw"><span class="f-av f-b" style="background:#ffe9dc;color:#b4501f">TC</span><div><b class="f-x">To @TheChubbitz</b><span class="f-x">Launch · Milestone 02</span></div>${ic("more", "f-mr")}</div>
-      <div class="f-amt"><span class="f-x">$2,400.00</span></div>
-      <div class="f-track"><div class="f-st f-ok"><i>${ic("check")}</i><span class="f-x">Brief</span></div><div class="f-st f-ok"><i>${ic("check")}</i><span class="f-x">Design</span></div><div class="f-st f-now"><i></i><span class="f-x">In build</span></div><div class="f-st"><i></i><span class="f-x">Live</span></div></div>
-      <div class="f-eta"><span class="f-x">Ships <b>today, 4:30 PM</b> · on schedule</span></div><div class="f-notify"><span class="f-x">${ic("bell")}Live preview · 60fps verified</span></div></section>
-    <section class="f-card f-b" style="left:232px;top:332px;width:560px;height:316px"><div class="f-lab f-x">Engagement this month</div>
-      <div class="f-seg2 f-b"><span>Week</span><span class="f-on">Month</span><span>Year</span></div>
-      <div class="f-mid"><span class="f-x">24.8k</span></div><div class="f-down f-x"><b>↑ 18%</b> vs. last month</div><span class="f-insight f-b">${ic("spark")}Retention +11% after redesign</span>
-      <svg class="f-ch" viewBox="0 0 512 130" preserveAspectRatio="none">
-        <g stroke="#f0f0ed" stroke-width="1">${[10, 50, 90, 129].map((y) => `<path d="M0 ${y}H512"/>`).join("")}</g>
-        <g fill="#eceefe">${BARS.map((h, i) => `<rect x="${i * 43 + 6}" y="${130 - h}" width="28" height="${h}" rx="6"/>`).join("")}</g>
-        <rect x="${11 * 43 + 6}" y="${130 - BARS[11]}" width="28" height="${BARS[11]}" rx="6" fill="#3b5bdb"/>
-        <path d="M20 66 C 60 58, 90 46, 134 60 S 220 36, 262 46 S 350 72, 390 64 S 470 86, 496 88" fill="none" stroke="#0f0f10" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/></svg>
-      <div class="f-mon">${MON.map((m) => `<span>${m}</span>`).join("")}</div></section>
-    <section class="f-card f-acc f-b" style="left:808px;top:332px;width:360px;height:158px"><div class="f-hd"><span class="f-lab f-x">Regions</span><span class="f-link f-x">View all</span></div>
-      <div class="f-row">${flag("gh")}<b class="f-x">Ghana · Cedi</b><span class="f-x">GHS 18,400</span></div>
-      <div class="f-row">${flag("us")}<b class="f-x">US Dollar</b><span class="f-x">$31,420.18</span></div>
-      <div class="f-row">${flag("eu")}<b class="f-x">Euro</b><span class="f-x">€9,880.40</span></div>
-      <div class="f-row">${flag("uk")}<b class="f-x">British Pound</b><span class="f-x">£5,112.73</span></div></section>
-    <section class="f-card f-nudge f-b" style="left:808px;top:506px;width:360px;height:142px"><span class="f-rep">${ic("repeat")}</span><div class="f-lab f-x">${ic("gift")} Smart recurring flow</div>
-      <p><span class="f-x">Automate transfers on the 1st.</span></p><span class="f-btn2 f-b">Set up recurring</span></section>`;
-
-  const CAPS = [
-    (n) => `<b>Listen.</b> ${n} asks from every angle. Only some of them actually move the numbers.`,
-    () => "<b>Think.</b> Cut the noise. Focus on clarity, flow, and what makes people stay.",
-    () => "<b>Design &amp; code.</b> One cohesive interface that answers all six. Designed and built by hand.",
-    () => "<b>Ship.</b> Reviewed, tuned, and merged into production.",
-    () => "<b>Measure.</b> Every design decision comes back as a real outcome.",
-  ];
+  if (!track || !pin || !fbody) return () => {};
 
   const notesEl = document.getElementById("notes");
   const pinsEl = document.getElementById("pins");
@@ -128,7 +21,142 @@ export function initManyHats() {
   const prEl = document.getElementById("pr");
   const mergedEl = document.getElementById("merged");
 
-  if (!notesEl || !pinsEl || !wf || !fin) return;
+  if (!notesEl || !pinsEl || !wf || !fin) return () => {};
+
+  // Clear previous children in case of SPA remount
+  notesEl.innerHTML = "";
+  pinsEl.innerHTML = "";
+  if (linksSvg) linksSvg.innerHTML = "";
+
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  const NOTES = [
+    ["Hook", "Grab people in 3 seconds, zero boring hero.", [5, 7], [26, 32], "3.2x", "longer time exploring"],
+    ["Character", "Give the brand a world people remember.", [58, 6], [78, 34], "100%", "custom brand world"],
+    ["Tactile UI", "Buttons and stickers you actually want to tap.", [66, 36], [24, 79], "+54%", "interactive clicks"],
+    ["Motion", "60fps GSAP springs that feel physical.", [24, 38], [80, 76], "60fps", "smooth on phone & PC"],
+    ["Craft", "SVG wobble + line boil with razor-sharp type.", [7, 68], [46, 58], "0", "generic templates used"],
+    ["Mobile", "Thumb-friendly on Android, crisp on desktop.", [52, 70], [84, 7], "99", "Lighthouse score"],
+  ];
+
+  const NOISE = [
+    ["TM", "#111111", "Template", "Just slap a generic SaaS template on it?", [36, -6]],
+    ["LG", "#f76b15", "Feedback", "Can we make the logo 3x bigger?", [78, 16]],
+    ["CP", "#e5484d", "Copycat", "Copy that boring corporate site word for word.", [-6, 28]],
+    ["PP", "#30a46c", "Growth", "Put a newsletter popup before they even scroll.", [40, 22]],
+    ["ST", "#8e4ec6", "Assets", "Fill every gap with generic stock photos.", [82, 54]],
+    ["RU", "#0091ff", "Rush", "Skip sketching, go straight to random pixels.", [30, 57]],
+    ["WALL", "#6e56cf", "Copy", "Put a 600-word essay above the fold.", [-4, 50]],
+    ["BL", "#12a594", "Stack", "Install 14 heavy libraries for one fade?", [62, 88]],
+    ["MO", "#5b5bd6", "Motion", "Do we really need personality or motion?", [14, 90]],
+    ["MB", "#d6409f", "Mobile", "Nobody checks websites on phones anyway.", [86, 84]],
+    ["GR", "#a0a09a", "Vibe", "Keep it lifeless corporate grey, play it safe.", [46, 43]],
+  ];
+
+  const bannerSrc = assetPath("assets/projects/embed_banner.png");
+  const paletteGif = assetPath("assets/Artist Palette.gif");
+  const sparklesImg = assetPath("assets/Sparkles.png");
+
+  // Playful Creative Web & Character World Showcase (1200 x 675, zero dashboards)
+  const SCREEN = `
+    <div class="f-grid">${"<i></i>".repeat(12)}</div>
+    <span class="f-spec" style="left:48px;top:74px">Hero canvas · 656 × 544 · r24</span>
+    <span class="f-spec" style="left:360px;top:172px">Fredoka 50 / tight tracking</span>
+    <span class="f-spec" style="left:380px;top:534px">Tactile pill · 4px lip</span>
+    <span class="f-spec" style="left:724px;top:74px">Character stage · 16:10</span>
+    <span class="f-spec" style="left:724px;top:418px">Spring curve · back.out(1.7)</span>
+    <i class="f-red" style="left:700px;top:248px;width:20px"><span>20</span></i>
+
+    <header class="cw-topbar f-b">
+      <div class="cw-brand">
+        <span class="cw-dot f-b">★</span>
+        <span class="f-x">thechubbitz.world</span>
+      </div>
+      <nav class="cw-nav f-b">
+        <span class="cw-on f-x">World</span>
+        <span class="f-x">Characters</span>
+        <span class="f-x">Episodes</span>
+        <span class="f-x">Sponsor</span>
+      </nav>
+      <span class="cw-cta-mini f-b"><span class="f-x">Join Drop 04 ↗</span></span>
+    </header>
+
+    <section class="cw-hero-card f-b">
+      <span class="cw-tape-tag f-b"><span class="f-x">episode 04 · interactive brand world</span></span>
+      <h3 class="cw-headline">
+        <span class="f-x">Tiny 3D characters with</span>
+        <em class="cw-hl f-b"><span class="f-x">main-character</span></em>
+        <span class="f-x">energy.</span>
+      </h3>
+      <p class="cw-sub">
+        <span class="f-x">A tactile sketchbook web world built with live SVG wobble borders, 7fps line-boil typography, and playful GSAP physics.</span>
+      </p>
+
+      <div class="cw-badges">
+        <span class="cw-chip cw-c1 f-b"><span class="f-x">✦ SVG feTurbulence</span></span>
+        <span class="cw-chip cw-c2 f-b"><span class="f-x">⚡ 60fps GSAP Springs</span></span>
+        <span class="cw-chip cw-c3 f-b"><span class="f-x">🎨 Custom 3D Cast</span></span>
+        <span class="cw-chip cw-c4 f-b"><span class="f-x">📱 Thumb-first UI</span></span>
+      </div>
+
+      <div class="cw-actions">
+        <span class="cw-btn-pri f-b"><span class="f-x">Explore the world →</span></span>
+        <span class="cw-btn-sec f-b"><span class="f-x">▶ Watch 18s reel</span></span>
+        <span class="cw-hand-note"><span class="f-x">every border wobbles live!</span></span>
+      </div>
+    </section>
+
+    <section class="cw-char-card f-b">
+      <div class="cw-card-hd">
+        <b class="f-x">Chub #04 · World Stage</b>
+        <span class="cw-live-pill f-b"><span class="f-x">● Live 3D</span></span>
+      </div>
+      <div class="cw-char-stage f-b">
+        <img class="cw-stage-img" src="${bannerSrc}" alt="" />
+        <div class="cw-wf-placeholder"><span class="f-x">3D Character Viewport · 16:9</span></div>
+        <img class="cw-float-em e1" src="${sparklesImg}" alt="" />
+        <img class="cw-float-em e2" src="${paletteGif}" alt="" />
+      </div>
+      <div class="cw-char-meta">
+        <span class="cw-mini-tag f-b"><span class="f-x">7fps line-boil</span></span>
+        <span class="cw-mini-tag f-b"><span class="f-x">Sponsor ready</span></span>
+        <span class="cw-mini-tag cw-accent f-b"><span class="f-x">Tap to boop</span></span>
+      </div>
+    </section>
+
+    <section class="cw-craft-card f-b">
+      <div class="cw-card-hd">
+        <b class="f-x">Tactile System &amp; Motion</b>
+        <span class="cw-score f-b"><span class="f-x">99 Perf</span></span>
+      </div>
+      <div class="cw-swatches">
+        <span class="cw-sw s1 f-b"><i class="f-x">#FFD24C</i></span>
+        <span class="cw-sw s2 f-b"><i class="f-x">#5B96F7</i></span>
+        <span class="cw-sw s3 f-b"><i class="f-x">#42B883</i></span>
+        <span class="cw-sw s4 f-b"><i class="f-x">#FF7C52</i></span>
+      </div>
+      <div class="cw-spring-row">
+        <svg class="cw-curve" viewBox="0 0 180 42" aria-hidden="true">
+          <path d="M4 36 C 42 36, 56 4, 96 8 S 142 16, 176 14" fill="none" stroke="#3b5bdb" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="96" cy="8" r="4" fill="#ef2583"/>
+        </svg>
+        <div class="cw-font-pair f-b">
+          <b class="f-x">Fredoka + Patrick Hand</b>
+          <small class="f-x">custom spring · 0 templates</small>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const CAPS = [
+    (n) => `<b>Listen.</b> ${n} raw ideas, references, and requests hit the table at once.`,
+    () => "<b>Filter.</b> Strike out generic template noise. Keep the 6 hooks that give it soul.",
+    () => "<b>Design &amp; code.</b> Sketch the layout, tune the typography, and wire 60fps interactions by hand.",
+    () => "<b>Ship.</b> Tested across Android and desktop, polished, and pushed live.",
+    () => "<b>Vibe check.</b> A site people actually explore, remember, and share.",
+  ];
 
   const sig = NOTES.map(([who, txt, lp, pp, num, what], i) => {
     const n = document.createElement("div");
@@ -173,7 +201,7 @@ export function initManyHats() {
   fit();
   window.addEventListener("resize", fit, { passive: true });
 
-  const wires = [...wf.querySelectorAll(".f-b, .f-x, svg.f-ch, .f-spec, .f-red, .f-grid")];
+  const wires = [...wf.querySelectorAll(".f-b, .f-x, svg.cw-curve, .f-spec, .f-red, .f-grid")];
   const si = [...document.querySelectorAll("#steps .si")];
   const bars = [...document.querySelectorAll("#steps .bar b")];
   const CUT = [0, 0.15, 0.32, 0.66, 0.82, 1];
@@ -245,7 +273,11 @@ export function initManyHats() {
       const ly = fy + (fh * mp[1]) / 100;
       o.n.style.setProperty("--x", x.toFixed(3));
       o.n.style.opacity = a * (1 - fe);
-      o.n.style.transform = `translate3d(${(lx + o.fall * fe * 3).toFixed(1)}px,${(ly + (1 - a) * -26 + fe * fh * 1.1).toFixed(1)}px,0) rotate(${(o.rot + o.fall * fe).toFixed(1)}deg) scale(${(0.9 + 0.1 * a).toFixed(3)})`;
+      o.n.style.transform = `translate3d(${(lx + o.fall * fe * 3).toFixed(1)}px,${(
+        ly +
+        (1 - a) * -26 +
+        fe * fh * 1.1
+      ).toFixed(1)}px,0) rotate(${(o.rot + o.fall * fe).toFixed(1)}deg) scale(${(0.9 + 0.1 * a).toFixed(3)})`;
     });
 
     sig.forEach((o, i) => {
@@ -273,12 +305,16 @@ export function initManyHats() {
         o.n.style.width = gw + "px";
         o.n.style.height = rh - 8 + "px";
         o.n.style.opacity = a;
-        o.n.style.transform = `translate3d(${gx2.toFixed(1)}px,${(gy2 + (1 - a) * 24).toFixed(1)}px,0) rotate(${i % 2 ? 1.2 : -1.4}deg) scale(${(0.9 + 0.1 * a).toFixed(3)})`;
+        o.n.style.transform = `translate3d(${gx2.toFixed(1)}px,${(gy2 + (1 - a) * 24).toFixed(1)}px,0) rotate(${
+          i % 2 ? 1.2 : -1.4
+        }deg) scale(${(0.9 + 0.1 * a).toFixed(3)})`;
       } else {
         o.n.style.width = o.n.style.height = "";
         tx.style.gridTemplateRows = tx.style.opacity = "";
         o.n.style.opacity = a * (out ? 1 : 1 - 0.65 * t);
-        o.n.style.transform = `translate3d(${x.toFixed(1)}px,${(y + (1 - a) * 30).toFixed(1)}px,0) rotate(${o.side ? 2.5 : -3}deg) scale(${((1 - 0.12 * t) * (0.85 + 0.15 * a)).toFixed(3)})`;
+        o.n.style.transform = `translate3d(${x.toFixed(1)}px,${(y + (1 - a) * 30).toFixed(1)}px,0) rotate(${
+          o.side ? 2.5 : -3
+        }deg) scale(${((1 - 0.12 * t) * (0.85 + 0.15 * a)).toFixed(3)})`;
       }
       o.p.style.display = "none";
       const nr = o.n.querySelector(".nres");
@@ -290,7 +326,13 @@ export function initManyHats() {
     const open = arrived - dropped;
     const shipped = SH > 0.65;
     if (badge) {
-      badge.textContent = shipped ? "0 open · shipped ✓" : phase >= 2 ? "6 that matter" : phase === 0 ? `${arrived} new requests` : `${open} that matter`;
+      badge.textContent = shipped
+        ? "live · shipped ✓"
+        : phase >= 2
+          ? "6 hooks locked"
+          : phase === 0
+            ? `${arrived} incoming ideas`
+            : `${open} hooks kept`;
       badge.className = "fbadge" + (shipped ? " f-ok" : phase ? " f-mid" : "");
       badge.style.visibility = arrived ? "visible" : "hidden";
     }
@@ -333,7 +375,10 @@ export function initManyHats() {
           const sy = y + 30;
           const ex = sx + (px - sx) * v;
           const ey = sy + (py - sy) * v;
-          return `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}"/>` + (v > 0.98 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/>` : "");
+          return (
+            `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}"/>` +
+            (v > 0.98 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4"/>` : "")
+          );
         })
         .join("");
     }
@@ -345,13 +390,16 @@ export function initManyHats() {
       const prX = fr.left - pr.left + fr.width * 0.5 - prEl.offsetWidth * 0.5;
       const prY = fr.top - pr.top + fr.height * 0.22;
       prEl.style.opacity = prIn * (1 - prOut);
-      prEl.style.transform = `translate3d(${prX.toFixed(1)}px,${(prY + (1 - prIn) * 24).toFixed(1)}px,0) rotate(${(-2 * (1 - prIn)).toFixed(2)}deg)`;
+      prEl.style.transform = `translate3d(${prX.toFixed(1)}px,${(prY + (1 - prIn) * 24).toFixed(1)}px,0) rotate(${(
+        -2 *
+        (1 - prIn)
+      ).toFixed(2)}deg)`;
       [...prEl.querySelectorAll("li")].forEach((li, k) => li.classList.toggle("ok", SH > 0.22 + k * 0.1));
     }
 
     if (mergedEl) {
       mergedEl.classList.toggle("on", shipped);
-      mergedEl.textContent = shipped ? "Merged -> production ✓" : "Merge -> production";
+      mergedEl.textContent = shipped ? "Live on the web ✓" : "Deploy -> production";
     }
 
     const wipe = easeIO(seg(S, 0.04, 0.6));
@@ -362,7 +410,7 @@ export function initManyHats() {
     }
   }
 
-  ScrollTrigger.create({
+  const st = ScrollTrigger.create({
     trigger: track,
     scroller: scroller || window,
     start: "top bottom",
@@ -374,4 +422,9 @@ export function initManyHats() {
       renderProgress(P, r.top, span);
     },
   });
+
+  return function cleanupManyHats() {
+    if (st) st.kill();
+    window.removeEventListener("resize", fit);
+  };
 }

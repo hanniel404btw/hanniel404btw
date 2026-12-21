@@ -67,6 +67,7 @@
     />
     <link rel="stylesheet" href="css/global.css" />
     <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/projects.css" />
   </head>
   <body>
     <!-- Module A: Pure GSAP Vertical Odometer Loader -->
@@ -118,322 +119,419 @@
       <main class="home-main">
         <!-- Hero + In-Place Centered Intro Stage (Card expands fullscreen -> Intro 1 -> Intro 2 in center, no premature scroll-up) -->
         <div class="lock-track" id="hero-track">
-        <section class="dj-hero" id="dj-hero">
-          <div class="hero-fluid-canvas" id="hero-fluid-canvas" aria-hidden="true"></div>
-          <div class="glyphs" id="hero-glyphs" aria-hidden="true"></div>
+          <section class="dj-hero" id="dj-hero">
+            <div class="hero-fluid-canvas" id="hero-fluid-canvas" aria-hidden="true"></div>
+            <div class="glyphs" id="hero-glyphs" aria-hidden="true"></div>
 
-          <!-- Plain Wordmark-Style Portfolio + Italicized Handwriting 2026 -->
-          <div class="hero-portfolio-head" id="hero-portfolio-head">
-            <h1 class="hero-portfolio-word" aria-label="Portfolio 2026">
-              <span class="hero-pf-text">Portfolio</span>
-              <span class="hero-pf-year">2026</span>
-            </h1>
-          </div>
+            <!-- quentinbrivet.fr-inspired Live Canva/Figma Selection Frame + Ambient Co-Creator Agent Cursors -->
+            <div class="hero-portfolio-head" id="hero-portfolio-head">
+              <h1 class="hero-portfolio-word" aria-label="Portfolio 2026">
+                <span class="canva-sel-box is-hero-sel">
+                  <span class="canva-sel-tag" aria-hidden="true">◇ Component · Portfolio_2026</span>
+                  <i class="cs-c tl" aria-hidden="true"></i>
+                  <i class="cs-c tr" aria-hidden="true"></i>
+                  <i class="cs-c bl" aria-hidden="true"></i>
+                  <i class="cs-c br" aria-hidden="true"></i>
+                  <span class="hero-pf-text">Portfolio</span>
 
-          <!-- Clean Screen Card at Bottom Center -> Expands Fullscreen on Scroll to Reveal Centered Intros -->
-          <div class="hero-screen-card" id="hero-screen-card">
-            <div class="hero-cta-row" id="hero-cta-row">
-              <a href="projects.html" class="hero-cta-btn primary">
-                <span>explore projects</span>
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                <img src="assets/Eyes.gif" class="cta-btn-eyes" alt="" aria-hidden="true" />
-              </a>
-              <button type="button" class="hero-cta-btn ghost" id="hero-copy-email">
-                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
-                <span>copy email</span>
-              </button>
+                  <!-- Ambient Live Agent Cursors (GPU-only drift) -->
+                  <span class="canva-agent ag-1" aria-hidden="true">
+                    <svg viewBox="0 0 18 20"><path d="M2 2l13 6.5-5.8 2.1L6.7 16.8z"/></svg>
+                    <b>agent · layout</b>
+                  </span>
+                  <span class="canva-agent ag-2" aria-hidden="true">
+                    <svg viewBox="0 0 18 20"><path d="M2 2l13 6.5-5.8 2.1L6.7 16.8z"/></svg>
+                    <b>agent · motion</b>
+                  </span>
+                </span>
+                <span class="hero-pf-year">2026</span>
+              </h1>
             </div>
 
-            <!-- Intro Part 1: 100% invisible at first; fades in at center once card fills screen -->
-            <div class="hero-center-intro intro-part1" id="intro-part1" aria-hidden="true">
-              <div class="wrap">
-                <h2 class="dj-bio hero-bio intro-part1-bio">
-                  <span class="ln lit">
-                    <span class="intro-sweep-txt">Hi,</span>
-                    <img src="assets/Slightly Smiling Face.gif" class="intro1-smiley-gif" alt="" aria-hidden="true" />
-                    <span class="intro-sweep-txt">I'm Hanniel</span>
-                    <span class="intro1-avatar-pill" id="intro1-avatar-pill">
-                      <img src="assets/profile.png" alt="Hanniel" />
-                    </span>
-                  </span>
-                  <span class="ln lit">
-                    <span class="intro-sweep-txt">a Ghana-based</span>
-                    <span class="intro1-oval-accent oa-1" aria-hidden="true"></span>
-                    <span class="intro1-grad-text">creative coder</span><span class="intro-sweep-txt">.</span>
-                  </span>
-                  <span class="ln lit">
-                    <span class="intro-sweep-txt">Turning</span>
-                    <span class="intro1-oval-accent oa-2" aria-hidden="true"></span>
-                    <span class="intro-sweep-txt">ideas into</span>
-                    <span class="intro1-oval-accent oa-3" aria-hidden="true"></span>
-                    <span class="intro-sweep-txt">living interfaces.</span>
-                  </span>
-                </h2>
+            <!-- Handwritten + Loop-di-loop Arrow Annotation pointing to the Hero Screen Card -->
+            <div class="hand-loop-note hero-loop-note" id="hero-loop-note" aria-hidden="true">
+              <span class="hand-loop-txt">scroll down or peek inside</span>
+              <svg class="hand-loop-svg" viewBox="0 0 116 68" fill="none">
+                <path
+                  class="loop-arrow-path"
+                  d="M 8 10 C 38 6, 68 20, 60 39 C 53 55, 31 45, 41 27 C 51 9, 86 24, 104 56"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  class="loop-arrow-head"
+                  d="M 94 53 L 105 58 L 106 46"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <!-- Clean Screen Card at Bottom Center -> Expands Fullscreen on Scroll to Reveal Centered Intros -->
+            <div class="hero-screen-card" id="hero-screen-card">
+              <div class="hero-cta-row" id="hero-cta-row">
+                <a href="projects/" class="hero-cta-btn primary">
+                  <span>explore projects</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                  <img src="assets/Eyes.gif" class="cta-btn-eyes" alt="" aria-hidden="true" />
+                </a>
+                <button type="button" class="hero-cta-btn ghost" id="hero-copy-email">
+                  <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                  <span>copy email</span>
+                </button>
               </div>
-            </div>
 
-            <!-- Intro Part 2: 100% invisible at first; swaps into center after Part 1 -->
-            <div class="hero-center-intro intro-part2" id="intro-part2" aria-hidden="true">
-              <div class="wrap">
-                <h2 class="dj-bio hero-bio" id="dj-bio">
-                  <span class="ln lit intro2-ln1">
-                    <span class="intro-sweep-txt">I</span>
-                    <span class="ch1-pill ch1-action" id="ch1-action-pill" role="button" tabindex="0" aria-label="Cycle creative verb">
-                      <img class="ch1-emoji" src="assets/Paintbrush.png" alt="" />
-                      <span class="ch1-word-mask">
-                        <span class="ch1-word-inner" id="ch1-action-inner">create</span>
+              <!-- Intro Part 1: 100% invisible at first; fades in at center once card fills screen -->
+              <div class="hero-center-intro intro-part1" id="intro-part1" aria-hidden="true">
+                <div class="wrap">
+                  <h2 class="dj-bio hero-bio intro-part1-bio">
+                    <span class="ln lit">
+                      <span class="intro-sweep-txt">Hi,</span>
+                      <img src="assets/Slightly Smiling Face.gif" class="intro1-smiley-gif" alt="" aria-hidden="true" />
+                      <span class="intro-sweep-txt">I'm Hanniel</span>
+                      <span class="intro1-avatar-pill" id="intro1-avatar-pill">
+                        <img src="assets/profile.png" alt="Hanniel" />
                       </span>
                     </span>
-                    <span class="intro-sweep-txt">stuff that</span>
-                    <span class="ch1-neg-wrap" id="ch1-neg-wrap">
-                      <span class="ch1-neg intro-sweep-txt" id="ch1-neg">aren't</span>
+                    <span class="ln lit">
+                      <span class="intro-sweep-txt">a Ghana-based</span>
+                      <span class="intro1-oval-accent oa-1" aria-hidden="true"></span>
+                      <span class="canva-sel-box is-inline-sel">
+                        <i class="cs-c tl" aria-hidden="true"></i>
+                        <i class="cs-c tr" aria-hidden="true"></i>
+                        <i class="cs-c bl" aria-hidden="true"></i>
+                        <i class="cs-c br" aria-hidden="true"></i>
+                        <span class="intro1-grad-text">creative coder</span>
+                      </span><span class="intro-sweep-txt">.</span>
                     </span>
-                  </span>
-                  <span class="ln lit intro2-ln2">
-                    <button type="button" class="ch1-pill ch1-toggle-boring" id="ch1-pill-boring" aria-pressed="false">
-                      <img class="ch1-emoji" src="assets/Face-Vomiting.gif" alt="" />
-                      <span class="ch1-word-mask">
-                        <span class="ch1-word-inner">boring</span>
-                      </span>
-                    </button>
-                    <span class="intro-sweep-txt">and</span>
-                    <span class="ch1-not-wrap" id="ch1-not-wrap">
-                      <span class="ch1-not intro-sweep-txt" id="ch1-not">not</span>
+                    <span class="ln lit">
+                      <span class="intro-sweep-txt">Turning</span>
+                      <span class="intro1-oval-accent oa-2" aria-hidden="true"></span>
+                      <span class="intro-sweep-txt">ideas into</span>
+                      <span class="intro1-oval-accent oa-3" aria-hidden="true"></span>
+                      <span class="intro-sweep-txt">living interfaces.</span>
                     </span>
-                    <span class="ch1-end-group">
-                      <button type="button" class="ch1-pill ch1-toggle-predictable" id="ch1-pill-predictable" aria-pressed="false">
-                        <img class="ch1-emoji" src="assets/Unamused Face.gif" alt="" />
+                  </h2>
+                </div>
+              </div>
+
+              <!-- Intro Part 2: 100% invisible at first; swaps into center after Part 1 -->
+              <div class="hero-center-intro intro-part2" id="intro-part2" aria-hidden="true">
+                <div class="wrap">
+                  <h2 class="dj-bio hero-bio" id="dj-bio">
+                    <span class="ln lit intro2-ln1">
+                      <span class="intro-sweep-txt">I</span>
+                      <span class="ch1-pill ch1-action" id="ch1-action-pill" role="button" tabindex="0" aria-label="Cycle creative verb">
+                        <img class="ch1-emoji" src="assets/Paintbrush.png" alt="" />
                         <span class="ch1-word-mask">
-                          <span class="ch1-word-inner">predictable</span>
+                          <span class="ch1-word-inner" id="ch1-action-inner">create</span>
                         </span>
-                      </button><span class="intro-sweep-txt">.</span>
+                      </span>
+                      <span class="intro-sweep-txt">stuff that</span>
+                      <span class="ch1-neg-wrap" id="ch1-neg-wrap">
+                        <span class="ch1-neg intro-sweep-txt" id="ch1-neg">aren't</span>
+                      </span>
                     </span>
-                  </span>
-                </h2>
+                    <span class="ln lit intro2-ln2">
+                      <button type="button" class="ch1-pill ch1-toggle-boring" id="ch1-pill-boring" aria-pressed="false">
+                        <img class="ch1-emoji" src="assets/Face-Vomiting.gif" alt="" />
+                        <span class="ch1-word-mask">
+                          <span class="ch1-word-inner">boring</span>
+                        </span>
+                      </button>
+                      <span class="intro-sweep-txt">and</span>
+                      <span class="ch1-not-wrap" id="ch1-not-wrap">
+                        <span class="ch1-not intro-sweep-txt" id="ch1-not">not</span>
+                      </span>
+                      <span class="ch1-end-group">
+                        <button type="button" class="ch1-pill ch1-toggle-predictable" id="ch1-pill-predictable" aria-pressed="false">
+                          <img class="ch1-emoji" src="assets/Unamused Face.gif" alt="" />
+                          <span class="ch1-word-mask">
+                            <span class="ch1-word-inner">predictable</span>
+                          </span>
+                        </button><span class="intro-sweep-txt">.</span>
+                      </span>
+                    </span>
+                  </h2>
+
+                  <!-- Intuitive Handwritten + Loop-di-loop Arrow guiding user to click the toggle pills -->
+                  <div class="hand-loop-note intro2-loop-note" id="intro2-loop-note" aria-hidden="true">
+                    <svg class="hand-loop-svg is-up" viewBox="0 0 112 62" fill="none">
+                      <path
+                        class="loop-arrow-path"
+                        d="M 104 52 C 74 56, 44 46, 49 27 C 54 11, 76 19, 66 36 C 55 53, 25 38, 12 10"
+                        stroke="currentColor"
+                        stroke-width="2.1"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        class="loop-arrow-head"
+                        d="M 8 21 L 11 9 L 22 14"
+                        stroke="currentColor"
+                        stroke-width="2.1"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span class="hand-loop-txt">tap these two pills to fix the sentence</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="hero-scroll-continue" id="hero-scroll-continue" aria-hidden="true">
-            <span>scroll to explore</span>
-            <span class="material-symbols-outlined" style="font-size:18px;">south</span>
-          </div>
-        </section>
+            <div class="hero-scroll-continue" id="hero-scroll-continue" aria-hidden="true">
+              <span>scroll to explore</span>
+              <span class="material-symbols-outlined" style="font-size:18px;">south</span>
+            </div>
+          </section>
         </div>
 
         <!-- Story Sheet Flow (Background color transitions smoothly between sections; no section card boxes) -->
         <div class="story-sheet-card" id="story-sheet-card">
-        <!-- Chapter 02: Many Hats, One Job (Ported from deckerj.com #what) -->
-        <section class="dj-craft p-what" id="sec-ch2" data-bg="#eef0ff">
-          <div class="craft-track" id="craftTrack">
-            <div class="craft-pin" id="craftPin">
-              <h2 class="craft-h">
-                <span>Many hats, <span class="g color-sweep">one job:</span> interfaces that work.</span>
-              </h2>
-              <div class="steps" id="steps">
-                <button type="button" class="si on" aria-label="Listen"><img loading="lazy" decoding="async" width="44" height="44" src="assets/moments/ear.webp" alt="" /><span>Listen</span></button><span class="bar"><b></b></span>
-                <button type="button" class="si" aria-label="Think"><img loading="lazy" decoding="async" width="44" height="44" src="assets/moments/brain.webp" alt="" /><span>Think</span></button><span class="bar"><b></b></span>
-                <button type="button" class="si" aria-label="Design and code"><img loading="lazy" decoding="async" width="44" height="44" src="assets/moments/brush.webp" alt="" /><span>Design &amp; Code</span></button><span class="bar"><b></b></span>
-                <button type="button" class="si" aria-label="Ship"><img loading="lazy" decoding="async" width="44" height="44" src="assets/moments/check.webp" alt="" /><span>Ship</span></button><span class="bar"><b></b></span>
-                <button type="button" class="si" aria-label="Measure"><img loading="lazy" decoding="async" width="44" height="44" src="assets/moments/chart.webp" alt="" /><span>Measure</span></button>
-              </div>
-              <div class="cframe" id="frame">
-                <div class="fchrome"><b></b><b></b><b></b><span>Studio404 · interactive product walkthrough</span><em class="fbadge" id="fbadge" style="font-style:normal"></em></div>
-                <div class="fbody" id="fbody">
-                  <div class="scr wf" id="scrWf" aria-hidden="true"></div>
-                  <div class="scr fin" id="fin" role="img" aria-label="Studio404 home screen designed and built by Hanniel"></div>
-                  <div class="fhint" id="fhint" aria-hidden="true"><b>6 <small>/ 17</small></b><span>asks that move the numbers</span></div>
-                  <i class="scan" id="scan"></i>
-                  <div class="pins" id="pins"></div>
-                </div>
-              </div>
-              <svg class="links-svg" id="linksSvg" aria-hidden="true"></svg>
-              <div class="notes" id="notes"></div>
-              <div class="pr" id="pr">
-                <small>Pull request #404 · studio404/app</small>
-                <p class="mh">Home: live tracker, smart recurring flow, regional support</p>
-                <ul>
-                  <li><i>✓</i>Design review<b>Hanniel</b></li>
-                  <li><i>✓</i>Code review<b>2 approvals</b></li>
-                  <li><i>✓</i>Checks<b>64 / 64</b></li>
-                  <li><i>✓</i>Mobile &amp; QA<b>passed</b></li>
-                </ul>
-                <span class="merged" id="merged">Merge -> production</span>
-              </div>
-              <p class="craft-cap" id="cap"></p>
-            </div>
-          </div>
-
-          <!-- Previous process card commented out as requested:
-          <div class="proc-stage-wrap">
-            <article class="aic" id="aiShip">...</article>
-          </div>
-          -->
-        </section>
-
-        <!-- Chapter 03: Tools & Stack (Ported from deckerj.com Selected Work .wl-stage + Bobbing Brain + Circle vs Oval FLIP Morph Pills) -->
-        <section class="dj-skills-sec p-work" id="sec-skills" data-bg="#f5f3ee">
-          <div class="wl" id="workLock">
-            <div class="wl-stage" id="wlToolsStage">
-              <div class="wl-card">
-                <div class="wl-lock" id="wlBrain" aria-hidden="true">
-                  <img src="assets/Brain.gif" alt="" width="160" height="160" decoding="async" />
-                </div>
-                <h3>Tools &amp; <span>daily stack.</span></h3>
-                <p>Click any named pill floating around the brain to expand it and see how I use it.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Chapter 04: AI & Creative Accountability ("I direct, it drafts.") -->
-        <section class="dj-ai-sec" id="sec-ai" data-bg="#ece9e1">
-          <div class="wrap">
-            <div class="ai-bento ai-split">
-              <div class="ai-intro">
-                <span class="paper-sticker" style="--rot:2deg;align-self:flex-start;">ai &amp; craft</span>
-                <h2 style="font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-0.035em;line-height:1.05;">
-                  I direct, <span class="g color-sweep">it drafts.</span>
+          <!-- Chapter 02: Creative Process (Fluent Emoji Icons + Creative Showcase, Zero Dashboards) -->
+          <section class="dj-craft p-what" id="sec-ch2" data-bg="#eef0ff">
+            <div class="craft-track" id="craftTrack">
+              <div class="craft-pin" id="craftPin">
+                <h2 class="craft-h">
+                  <span>Messy ideas in, <span class="g color-sweep">living websites out.</span></span>
                 </h2>
-                <p style="margin-top:1rem;max-width:44ch;color:var(--ink-soft);font-size:0.98rem;line-height:1.65;">
-                  I direct AI like any other tool, and it takes my work further than I could go alone. I use it to explore variants and ship faster, while every layout, frame, and final pixel stays under my direction.
-                </p>
-                <div class="ai-intro-emojis" aria-hidden="true">
-                  <img src="assets/Brain.gif" alt="" />
-                  <img src="assets/Magic Wand.gif" alt="" />
-                  <img src="assets/Clapper Board.gif" alt="" />
-                  <img src="assets/Artist Palette.gif" alt="" />
+                <div class="steps" id="steps">
+                  <button type="button" class="si on" aria-label="Listen">
+                    <img loading="lazy" decoding="async" width="44" height="44" src="assets/Ear Dark Skin Tone.gif" alt="" />
+                    <span>Listen</span>
+                  </button><span class="bar"><b></b></span>
+                  <button type="button" class="si" aria-label="Filter">
+                    <img loading="lazy" decoding="async" width="44" height="44" src="assets/Brain.gif" alt="" />
+                    <span>Filter</span>
+                  </button><span class="bar"><b></b></span>
+                  <button type="button" class="si" aria-label="Design and code">
+                    <img loading="lazy" decoding="async" width="44" height="44" src="assets/Artist Palette.gif" alt="" />
+                    <span>Design &amp; Code</span>
+                  </button><span class="bar"><b></b></span>
+                  <button type="button" class="si" aria-label="Ship">
+                    <img loading="lazy" decoding="async" width="44" height="44" src="assets/Check Mark.gif" alt="" />
+                    <span>Ship</span>
+                  </button><span class="bar"><b></b></span>
+                  <button type="button" class="si" aria-label="Vibe check">
+                    <img loading="lazy" decoding="async" width="44" height="44" src="assets/Star-Struck.gif" alt="" />
+                    <span>Vibe Check</span>
+                  </button>
                 </div>
-              </div>
-
-              <div class="ai-stance">
-                <div class="lp in i-direct-card">
-                  <div class="ill">
-                    <div class="i-hub">
-                      <svg class="wires" viewBox="0 0 300 156" aria-hidden="true">
-                        <path class="p0" d="M84 24 C 112 24, 122 50, 136 62"/>
-                        <path class="p1" d="M86 78 L 128 78"/>
-                        <path class="p2" d="M84 132 C 112 132, 122 106, 136 94"/>
-                        <path class="p3" d="M188 78 L 226 78"/>
-                        <circle r="3"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M84 24 C 112 24, 122 50, 136 62"/></circle>
-                        <circle r="3"><animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite" path="M86 78 L 128 78"/></circle>
-                        <circle r="3"><animateMotion dur="1.6s" begin="1s" repeatCount="indefinite" path="M84 132 C 112 132, 122 106, 136 94"/></circle>
-                        <circle r="3"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M188 78 L 226 78"/></circle>
-                      </svg>
-                      <span class="n s s1 ink">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2.3"/><path d="M2.5 4v8c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3V4M2.5 8c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3"/></svg>
-                        Specs
-                      </span>
-                      <span class="n s s2 ink">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12M4.5 11V8M8 11V3.5M11.5 11V6"/></svg>
-                        Taste
-                      </span>
-                      <span class="n s s3 ink">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.3"/><path d="m10.3 10.3 3.5 3.5"/></svg>
-                        Story
-                      </span>
-                      <span class="n hub pla b">hub<b>custom</b></span>
-                      <span class="n ctx ink">context<em>in every prompt</em></span>
-                      <span class="kick sm">taste-backed ✓</span>
-                    </div>
+                <div class="cframe" id="frame">
+                  <div class="fchrome">
+                    <b></b><b></b><b></b>
+                    <span>thechubbitz.world · interactive brand showcase</span>
+                    <em class="fbadge" id="fbadge" style="font-style:normal"></em>
                   </div>
-                  <span class="kick sm" style="--kr:2deg">I direct, it drafts</span>
-                  <h3>Every decision is still mine.</h3>
-                  <p>AI drafts. I set the goal, bring the visual taste, and review every line before it ships.</p>
+                  <div class="fbody" id="fbody">
+                    <div class="scr wf" id="scrWf" aria-hidden="true"></div>
+                    <div class="scr fin" id="fin" role="img" aria-label="Creative character world website designed and coded by Hanniel"></div>
+                    <div class="fhint" id="fhint" aria-hidden="true">
+                      <b>6 <small>/ 17</small></b>
+                      <span>hooks that actually give it soul</span>
+                    </div>
+                    <i class="scan" id="scan"></i>
+                    <div class="pins" id="pins"></div>
+                  </div>
                 </div>
-                <article class="ai-stance-card" id="aiThoughtful">
-                  <span class="kick sm" style="--kr:2deg;">what stays human</span>
+                <svg class="links-svg" id="linksSvg" aria-hidden="true"></svg>
+                <div class="notes" id="notes"></div>
+                <div class="pr" id="pr">
+                  <small>Deploy #404 · hanniel404btw/chubbitz-web</small>
+                  <p class="mh">Launch: character world stage, live SVG wobble &amp; 60fps GSAP springs</p>
                   <ul>
-                    <li><img src="assets/Artist Palette.gif" alt="" /><span>Creative direction &amp; visual taste</span></li>
-                    <li><img src="assets/Black Nib.png" alt="" /><span>Typography, hierarchy &amp; pacing</span></li>
-                    <li><img src="assets/Clapper Board.gif" alt="" /><span>Motion choreography &amp; feel</span></li>
-                    <li><img src="assets/Unamused Face.gif" alt="" /><span>Every final pixel, reviewed by me</span></li>
+                    <li><i>✓</i>Creative direction<b>Hanniel</b></li>
+                    <li><i>✓</i>Motion &amp; 60fps pass<b>verified</b></li>
+                    <li><i>✓</i>Zero templates<b>handcrafted</b></li>
+                    <li><i>✓</i>Android &amp; desktop QA<b>passed</b></li>
                   </ul>
-                </article>
+                  <span class="merged" id="merged">Deploy -> production</span>
+                </div>
+                <p class="craft-cap" id="cap"></p>
               </div>
             </div>
-          </div>
-        </section>
 
-        <!-- Pre-Footer Projects Hook CTA -->
-        <section class="pre-footer-cta" aria-label="Explore projects" data-bg="#f5f3ee">
-          <div class="cta-text-wrap">
-            <span class="paper-sticker" style="--rot:-2deg;margin-bottom:0.8rem;">next stop · the work</span>
-            <h2>
-              <img src="assets/Sparkles.png" class="cta-inline-gif" alt="" aria-hidden="true" />
-              Ready to see all of this in the wild?
-              <img src="assets/Camera with Flash.gif" class="cta-inline-gif" alt="" aria-hidden="true" />
-            </h2>
-          </div>
-          <a href="projects.html" class="pre-footer-cta-btn">
-            <span>Explore my projects</span>
-            <span aria-hidden="true">→</span>
-            <img src="assets/Eyes.gif" class="cta-btn-eyes" alt="" aria-hidden="true" />
-          </a>
-        </section>
+            <!-- Previous process card commented out as requested:
+            <div class="proc-stage-wrap">
+              <article class="aic" id="aiShip">...</article>
+            </div>
+            -->
+          </section>
 
-        <!-- Interactive Tactile Footer (.pla Pills + Oversized Wordmark + Stickers + Socials) -->
-        <footer class="site-footer reveal-sec" id="site-footer">
-          <div class="footer-community-head">
-            <span>let's build something fun</span>
-          </div>
+          <!-- Chapter 03: Tools & Daily Stack (Scroll Explodes Icons from Brain + Pack Back Button + Click Brain to Explode) -->
+          <section class="dj-skills-sec p-work" id="sec-skills" data-bg="#f5f3ee">
+            <div class="wl" id="workLock">
+              <div class="wl-stage" id="wlToolsStage">
+                <div class="wl-card">
+                  <div class="wl-lock" id="wlBrain" role="button" tabindex="0" aria-label="Click brain to explode tools">
+                    <img src="assets/Brain.gif" alt="" width="160" height="160" decoding="async" />
+                    <span class="wl-brain-badge" aria-hidden="true">tap me!</span>
+                  </div>
+                  <h3>Tools &amp; <span>daily stack.</span></h3>
+                  <p id="wlBrainHint">Click any named pill floating around the brain to see how I use it.</p>
+                  <div class="wl-pack-actions">
+                    <button type="button" class="wl-pack-btn" id="wlPackBtn">
+                      <span class="material-symbols-outlined" aria-hidden="true" style="font-size:17px;">inventory_2</span>
+                      <span>Pack back into brain</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
-          <div class="footer-capsules">
-            <button type="button" class="footer-pla light" id="footer-copy-email" aria-label="Copy email address hanniel404btw@gmail.com">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="16" rx="3"/>
-                <path d="M2 7l10 6 10-6"/>
-              </svg>
-              <span class="fc-status">Tap to copy email</span>
-            </button>
-            <a href="https://instagram.com/hanniel404btw" target="_blank" rel="noopener" class="footer-pla b">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5"/>
-                <circle cx="12" cy="12" r="4"/>
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-              </svg>
-              <span>Follow Instagram</span>
-            </a>
-            <a href="projects.html" class="footer-pla">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 6.5C3 5.4 3.9 4.5 5 4.5H9.4L11.2 6.5H19C20.1 6.5 21 7.4 21 8.5V17.5C21 18.6 20.1 19.5 19 19.5H5C3.9 19.5 3 18.6 3 17.5V6.5Z"/>
-              </svg>
-              <span>Explore Projects</span>
-            </a>
-          </div>
+          <!-- Chapter 04: AI & Creative Accountability ("I direct, it drafts." — redundant "what stays human" box removed) -->
+          <section class="dj-ai-sec" id="sec-ai" data-bg="#ece9e1">
+            <div class="wrap">
+              <div class="ai-bento ai-split is-centered">
+                <div class="ai-intro">
+                  <span class="paper-sticker" style="--rot:2deg;align-self:flex-start;">ai &amp; craft</span>
+                  <h2 style="font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-0.035em;line-height:1.05;">
+                    I direct, <span class="g color-sweep">it drafts.</span>
+                  </h2>
+                  <p style="margin-top:1rem;max-width:44ch;color:var(--ink-soft);font-size:0.98rem;line-height:1.65;">
+                    I direct AI like any other tool, and it takes my work further than I could go alone. I use it to explore variants and ship faster, while every layout, frame, and final pixel stays under my direction.
+                  </p>
+                  <div class="ai-intro-emojis" aria-hidden="true">
+                    <img src="assets/Brain.gif" alt="" />
+                    <img src="assets/Magic Wand.gif" alt="" />
+                    <img src="assets/Clapper Board.gif" alt="" />
+                    <img src="assets/Artist Palette.gif" alt="" />
+                  </div>
+                </div>
 
-          <div class="footer-wordmark-stage">
-            <img src="assets/Waving Hand Dark Skin Tone.gif" class="footer-sticker fs-1" alt="" aria-hidden="true" />
-            <div class="footer-wordmark"><span class="brand-3d">hanniel<em>404</em></span><span class="brand-btw">btw</span></div>
-            <img src="assets/Call Me Hand Dark Skin Tone.gif" class="footer-sticker fs-2" alt="" aria-hidden="true" />
-            <img src="assets/Smiling Face with Sunglasses.gif" class="footer-sticker fs-3" alt="" aria-hidden="true" />
-          </div>
+                <div class="ai-stance">
+                  <div class="lp in i-direct-card">
+                    <div class="ill">
+                      <div class="i-hub">
+                        <svg class="wires" viewBox="0 0 300 156" aria-hidden="true">
+                          <path class="p0" d="M84 24 C 112 24, 122 50, 136 62"/>
+                          <path class="p1" d="M86 78 L 128 78"/>
+                          <path class="p2" d="M84 132 C 112 132, 122 106, 136 94"/>
+                          <path class="p3" d="M188 78 L 226 78"/>
+                          <circle r="3"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M84 24 C 112 24, 122 50, 136 62"/></circle>
+                          <circle r="3"><animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite" path="M86 78 L 128 78"/></circle>
+                          <circle r="3"><animateMotion dur="1.6s" begin="1s" repeatCount="indefinite" path="M84 132 C 112 132, 122 106, 136 94"/></circle>
+                          <circle r="3"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M188 78 L 226 78"/></circle>
+                        </svg>
+                        <span class="n s s1 ink">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2.3"/><path d="M2.5 4v8c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3V4M2.5 8c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3"/></svg>
+                          Specs
+                        </span>
+                        <span class="n s s2 ink">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12M4.5 11V8M8 11V3.5M11.5 11V6"/></svg>
+                          Taste
+                        </span>
+                        <span class="n s s3 ink">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.3"/><path d="m10.3 10.3 3.5 3.5"/></svg>
+                          Story
+                        </span>
+                        <span class="n hub pla b">hub<b>custom</b></span>
+                        <span class="n ctx ink">context<em>in every prompt</em></span>
+                        <span class="kick sm">taste-backed ✓</span>
+                      </div>
+                    </div>
+                    <span class="kick sm" style="--kr:2deg">I direct, it drafts</span>
+                    <h3>Every decision is still mine.</h3>
+                    <p>AI drafts. I set the goal, bring the visual taste, and review every line before it ships.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
-          <div class="footer-icon-links">
-            <a href="https://instagram.com/hanniel404btw" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-              <span>Instagram</span>
+          <!-- Pre-Footer Projects Hook CTA -->
+          <section class="pre-footer-cta" aria-label="Explore projects" data-bg="#f5f3ee">
+            <div class="cta-text-wrap">
+              <span class="paper-sticker" style="--rot:-2deg;margin-bottom:0.8rem;">next stop · the work</span>
+              <h2>
+                <img src="assets/Sparkles.png" class="cta-inline-gif" alt="" aria-hidden="true" />
+                Ready to see all of this in the wild?
+                <img src="assets/Camera with Flash.gif" class="cta-inline-gif" alt="" aria-hidden="true" />
+              </h2>
+            </div>
+            <a href="projects/" class="pre-footer-cta-btn">
+              <span>Explore my projects</span>
+              <span aria-hidden="true">→</span>
+              <img src="assets/Eyes.gif" class="cta-btn-eyes" alt="" aria-hidden="true" />
             </a>
-            <a href="https://x.com/hanniel404btw" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              <span>X / Twitter</span>
-            </a>
-            <a href="https://github.com/hanniel404btw" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              <span>GitHub</span>
-            </a>
-            <a href="https://youtube.com/@hanniel404btw" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              <span>YouTube</span>
-            </a>
-            <a href="https://tiktok.com/@hanniel404btw" target="_blank" rel="noopener">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-              <span>TikTok</span>
-            </a>
-          </div>
+          </section>
 
-          <p class="footer-copy">&copy; 2026 hanniel404btw · Designed &amp; coded in Ghana</p>
-        </footer>
+          <!-- Interactive Tactile Footer (deckerj-styled Gmail Pill + CV Download + Canva Frame 404 Wordmark + Socials) -->
+          <footer class="site-footer reveal-sec" id="site-footer">
+            <div class="footer-community-head">
+              <span>let's build something fun</span>
+            </div>
+
+            <div class="footer-capsules">
+              <!-- deckerj-styled email pill: tapping opens Gmail compose; inner Copy button copies with black "Copied!" for 5s -->
+              <div class="footer-mail-pill" id="footer-mail-pill">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=hanniel404btw@gmail.com"
+                  target="_blank"
+                  rel="noopener"
+                  class="footer-mail-addr"
+                  aria-label="Email hanniel404btw@gmail.com in Gmail"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                    <path d="M2 7l10 6 10-6"/>
+                  </svg>
+                  <span>hanniel404btw@gmail.com</span>
+                </a>
+                <button type="button" class="footer-mail-copy" id="footer-copy-email" aria-label="Copy email address">Copy</button>
+              </div>
+
+              <a href="assets/Hanniel-CV.pdf" download="Hanniel-CV.pdf" class="footer-cv-pill">
+                <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">download</span>
+                <span>Download CV</span>
+              </a>
+            </div>
+
+            <div class="footer-wordmark-stage">
+              <img src="assets/Waving Hand Dark Skin Tone.gif" class="footer-sticker fs-1" alt="" aria-hidden="true" />
+              <div class="canva-sel-box is-footer-sel">
+                <span class="canva-sel-tag" aria-hidden="true">Frame 404 · hanniel404btw</span>
+                <i class="cs-c tl" aria-hidden="true"></i>
+                <i class="cs-c tr" aria-hidden="true"></i>
+                <i class="cs-c bl" aria-hidden="true"></i>
+                <i class="cs-c br" aria-hidden="true"></i>
+                <div class="footer-wordmark"><span class="brand-3d">hanniel<em>404</em></span><span class="brand-btw">btw</span></div>
+              </div>
+              <img src="assets/Call Me Hand Dark Skin Tone.gif" class="footer-sticker fs-2" alt="" aria-hidden="true" />
+              <img src="assets/Smiling Face with Sunglasses.gif" class="footer-sticker fs-3" alt="" aria-hidden="true" />
+            </div>
+
+            <div class="footer-icon-links">
+              <a href="https://instagram.com/hanniel404btw" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                <span>Instagram</span>
+              </a>
+              <a href="https://x.com/hanniel404btw" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                <span>X / Twitter</span>
+              </a>
+              <a href="https://github.com/hanniel404btw" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span>GitHub</span>
+              </a>
+              <a href="https://youtube.com/@hanniel404btw" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                <span>YouTube</span>
+              </a>
+              <a href="https://tiktok.com/@hanniel404btw" target="_blank" rel="noopener">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                <span>TikTok</span>
+              </a>
+            </div>
+
+            <p class="footer-copy">&copy; 2026 hanniel404btw · Designed &amp; coded in Ghana</p>
+          </footer>
         </div>
       </main>
     </div>
@@ -451,1119 +549,23 @@
     <script type="module">
       import { initGlobalGuard } from "./js/guard.js";
       import { initCustomCursor } from "./js/cursor.js";
-      import { initPageTransitions } from "./js/transitions.js";
+      import { initPageTransitions, registerActiveViewCleanup } from "./js/transitions.js";
       import { initPillNav } from "./js/pill-nav.js";
       import { initTaskbar } from "./js/taskbar.js";
       import { initMenuDrawer } from "./js/menu.js";
-      import { initOdometerLoader } from "./js/loader.js";
-      import { initHeroFluidGradient } from "./js/hero-fluid.js";
-      import { initManyHats } from "./js/many-hats.js";
-      import { initToolsWorkStage } from "./js/tools-work.js";
       import { initStoryCursor } from "./js/story-cursor.js";
       import { initEasterEggs } from "./js/easter-eggs.js";
-      import { initFooter } from "./js/footer.js";
+      import { mountHomeView } from "./js/home-view.js";
 
       initGlobalGuard();
       initCustomCursor();
-      initPageTransitions();
       initPillNav();
       initTaskbar("home");
-      initFooter();
       initMenuDrawer();
-
-      // Smooth Lenis scroll scoped to #page-container + ScrollTrigger scrollerProxy
-      const pageContainer = document.getElementById("page-container");
-      gsap.registerPlugin(ScrollTrigger);
-      ScrollTrigger.defaults({ scroller: pageContainer });
-
-      if (typeof Lenis !== "undefined" && pageContainer) {
-        const lenis = new Lenis({
-          wrapper: pageContainer,
-          content: pageContainer.firstElementChild,
-          lerp: 0.1,
-        });
-        window.hannielLenis = lenis;
-        lenis.on("scroll", ScrollTrigger.update);
-
-        ScrollTrigger.scrollerProxy(pageContainer, {
-          scrollTop(value) {
-            if (arguments.length) {
-              lenis.scrollTo(value, { immediate: true });
-            }
-            return pageContainer.scrollTop;
-          },
-          getBoundingClientRect() {
-            return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
-          },
-          pinType: "transform",
-        });
-
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      }
-
-      initOdometerLoader();
-      initHeroFluidGradient();
-      initManyHats();
-      initToolsWorkStage();
-
-      // Seamless Hero Screen Card -> Fullscreen Expansion -> Centered Intro 1 -> Centered Intro 2 (zero scroll-up)
-      (function initHeroAndCenteredIntros() {
-        const track = document.getElementById("hero-track");
-        const screenCard = document.getElementById("hero-screen-card");
-        const ctaRow = document.getElementById("hero-cta-row");
-        const portfolioHead = document.getElementById("hero-portfolio-head");
-        const scrollContinue = document.getElementById("hero-scroll-continue");
-        const glyphsEl = document.getElementById("hero-glyphs");
-        const taskbar = document.getElementById("app-taskbar");
-        const part1 = document.getElementById("intro-part1");
-        const part2 = document.getElementById("intro-part2");
-        const avatarPill = document.getElementById("intro1-avatar-pill");
-
-        if (taskbar) {
-          gsap.set(taskbar, { opacity: 0, y: 24, scale: 0.9, pointerEvents: "none" });
-        }
-        if (!track || !screenCard || !part1 || !part2) return;
-
-        // Prepare per-character spans for GSAP letter sweep
-        [part1, part2].forEach((box) => {
-          box.querySelectorAll(".intro-sweep-txt").forEach((el) => {
-            const txt = el.textContent;
-            el.innerHTML = txt
-              .split("")
-              .map((c) => `<span class="intro-ch">${c === " " ? "&nbsp;" : c}</span>`)
-              .join("");
-          });
-        });
-
-        const sweepChars = (box) => {
-          const chars = box.querySelectorAll(".intro-ch");
-          if (!chars.length) return;
-          gsap.fromTo(
-            chars,
-            { color: "#9a9890" },
-            {
-              color: () => getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111111",
-              stagger: 0.022,
-              duration: 0.34,
-              ease: "power1.out",
-              overwrite: "auto",
-            }
-          );
-        };
-
-        // Keep both intros 100% invisible at first
-        gsap.set(part1, { autoAlpha: 0, scale: 0.92, filter: "blur(10px)" });
-        gsap.set(part2, { autoAlpha: 0, scale: 0.92, filter: "blur(10px)" });
-
-        let taskbarShown = false;
-        let part1Swept = false;
-        let part2Swept = false;
-
-        const showTaskbar = (show) => {
-          if (!taskbar || show === taskbarShown) return;
-          taskbarShown = show;
-          gsap.to(taskbar, {
-            opacity: show ? 1 : 0,
-            y: show ? 0 : 24,
-            scale: show ? 1 : 0.9,
-            duration: show ? 0.42 : 0.24,
-            ease: show ? "back.out(1.7)" : "power2.in",
-            onStart: () => {
-              taskbar.style.pointerEvents = show ? "auto" : "none";
-            },
-          });
-        };
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: track,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.35,
-            onUpdate: (self) => {
-              const p = self.progress;
-              showTaskbar(p >= 0.28);
-
-              if (p >= 0.31 && !part1Swept) {
-                part1Swept = true;
-                sweepChars(part1);
-                if (avatarPill) {
-                  gsap.fromTo(
-                    avatarPill,
-                    { width: 0, opacity: 0 },
-                    { width: "2.35em", opacity: 1, duration: 0.6, ease: "back.out(1.4)" }
-                  );
-                }
-                gsap.fromTo(
-                  part1.querySelectorAll(".intro1-oval-accent"),
-                  { width: 0, opacity: 0 },
-                  { width: "1.65em", opacity: 1, duration: 0.5, stagger: 0.08, ease: "back.out(1.5)" }
-                );
-              } else if (p < 0.24) {
-                part1Swept = false;
-              }
-
-              if (p >= 0.62 && !part2Swept) {
-                part2Swept = true;
-                sweepChars(part2);
-              } else if (p < 0.54) {
-                part2Swept = false;
-              }
-
-              part1.style.pointerEvents = p >= 0.3 && p < 0.6 ? "auto" : "none";
-              part2.style.pointerEvents = p >= 0.6 ? "auto" : "none";
-              if (ctaRow) ctaRow.style.pointerEvents = p < 0.14 ? "auto" : "none";
-            },
-          },
-        });
-
-        tl
-          // Phase 1 (0 -> 0.30): Hero head & glyphs drift out, CTA buttons scale+slide+fade down, bottom card expands fullscreen
-          .to([portfolioHead, scrollContinue, glyphsEl].filter(Boolean), {
-            opacity: 0,
-            y: -26,
-            duration: 0.24,
-            ease: "power2.out",
-          }, 0)
-          .to(ctaRow, {
-            scale: 0.72,
-            y: 40,
-            opacity: 0,
-            duration: 0.22,
-            ease: "power2.in",
-          }, 0)
-          .to(screenCard, {
-            width: "100vw",
-            height: "100svh",
-            borderRadius: "0px 0px 0px 0px",
-            borderWidth: 0,
-            duration: 0.30,
-            ease: "power2.inOut",
-          }, 0.02)
-          // Phase 2 (0.31 -> 0.45): Intro Part 1 fancy blur + scale reveal right in the center (no scroll up!)
-          .to(part1, {
-            autoAlpha: 1,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 0.14,
-            ease: "power2.out",
-          }, 0.31)
-          // Hold Part 1 in center (0.45 -> 0.56)
-          // Phase 3 (0.56 -> 0.72): Part 1 fancy center fade-out while Part 2 fancy center fade-in
-          .to(part1, {
-            autoAlpha: 0,
-            scale: 1.07,
-            filter: "blur(10px)",
-            duration: 0.14,
-            ease: "power2.in",
-          }, 0.56)
-          .to(part2, {
-            autoAlpha: 1,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 0.15,
-            ease: "power2.out",
-          }, 0.62)
-          // Hold Part 2 interactive in center (0.77 -> 1.0) before page scrolls naturally into Many Hats
-          .to({}, { duration: 0.23 }, 0.77);
-      })();
-
-      // Hero 3D Parallax Floating Texts (deckerj.com glyphs style, paused when offscreen for zero lag)
-      (function initHeroGlyphs() {
-        const host = document.getElementById("hero-glyphs");
-        const hero = document.getElementById("dj-hero");
-        if (!host || !hero) return;
-
-        const WORDS = [
-          "404", "UI", "motion", "accra", "gsap", "craft", "tactile", "figma",
-          "code", "taste", "playful", "pixel", "◇", "○", "✦", "Δ", "sketch", "ship",
-        ];
-
-        const layers = [0, 1, 2].map((d) => {
-          const l = document.createElement("div");
-          l.className = "gl";
-          l.dataset.d = String(d);
-          host.appendChild(l);
-          return l;
-        });
-
-        let seed = 404;
-        const rand = () => {
-          seed = (seed * 16807) % 2147483647;
-          return (seed - 1) / 2147483646;
-        };
-
-        const arc = [-28, 208];
-        const span = arc[1] - arc[0];
-        WORDS.forEach((txt, n) => {
-          const a = ((arc[0] + span * ((n * 0.618034) % 1) + (rand() * 10 - 5)) * Math.PI) / 180;
-          const d = n % 3;
-          const dist = 0.82 + rand() * 0.3;
-          const s = document.createElement("span");
-          const x = Math.cos(a) * 52 * dist;
-          const y = Math.sin(a) * 44 * dist;
-          const T = 11 + rand() * 5 + d * 1.5;
-          s.textContent = txt;
-          if (txt.length < 3 && /[◇○✦Δ]/.test(txt)) s.className = "sh";
-          s.style.cssText = `--x:${x.toFixed(1)}vw;--y:${y.toFixed(1)}vh;--r:${(rand() * 24 - 12).toFixed(1)}deg;--t:${T.toFixed(1)}s;--d:${n < 12 ? (n * 0.16).toFixed(2) : (1.2 + rand() * T).toFixed(2)}s;--fs:${[13, 15, 18][d]}px;--gc:${["rgba(17,17,17,0.22)", "rgba(17,17,17,0.34)", "rgba(17,17,17,0.48)"][d]}`;
-          layers[d].appendChild(s);
-        });
-
-        let mx = 0, my = 0, gx = 0, gy = 0;
-        let inView = true;
-        let rafId = 0;
-
-        window.addEventListener("pointermove", (e) => {
-          if (!inView) return;
-          mx = e.clientX / window.innerWidth - 0.5;
-          my = e.clientY / window.innerHeight - 0.5;
-        }, { passive: true });
-
-        function tick() {
-          if (!inView) {
-            rafId = 0;
-            return;
-          }
-          if (Math.abs(mx - gx) > 0.0005 || Math.abs(my - gy) > 0.0005) {
-            gx += (mx - gx) * 0.06;
-            gy += (my - gy) * 0.06;
-            layers.forEach((l, d) => {
-              const k = (d + 1) * 14;
-              l.style.transform = `translate3d(${(-gx * k * 1.6).toFixed(2)}px, ${(-gy * k).toFixed(2)}px, 0)`;
-            });
-          }
-          rafId = requestAnimationFrame(tick);
-        }
-
-        if ("IntersectionObserver" in window) {
-          const io = new IntersectionObserver((entries) => {
-            inView = entries[0] ? entries[0].isIntersecting : true;
-            host.style.animationPlayState = inView ? "running" : "paused";
-            if (inView && !rafId) rafId = requestAnimationFrame(tick);
-          }, { threshold: 0.01 });
-          io.observe(hero);
-        }
-
-        rafId = requestAnimationFrame(tick);
-      })();
-
-      // Smooth Page Background Color Transition per Section (no card wrappers)
-      (function initSectionBgTransitions() {
-        const sheet = document.getElementById("story-sheet-card");
-        if (!sheet) return;
-        const DARK_MAP = {
-          "#eef0ff": "#171b2a",
-          "#f5f3ee": "#141518",
-          "#ece9e1": "#1a1c22",
-        };
-        const resolveBg = (raw) =>
-          document.documentElement.getAttribute("data-theme") === "dark" ? DARK_MAP[raw] || "#141518" : raw;
-        const sections = Array.from(document.querySelectorAll("[data-bg]"));
-        sections.forEach((sec) => {
-          const color = sec.getAttribute("data-bg");
-          ScrollTrigger.create({
-            trigger: sec,
-            start: "top 55%",
-            end: "bottom 55%",
-            onEnter: () => gsap.to(sheet, { backgroundColor: resolveBg(color), duration: 0.65, ease: "power2.out" }),
-            onEnterBack: () => gsap.to(sheet, { backgroundColor: resolveBg(color), duration: 0.65, ease: "power2.out" }),
-          });
-        });
-      })();
-
-      // Hero entrance (after loader finishes)
-      (function initHeroEntrance() {
-        const head = document.getElementById("hero-portfolio-head");
-        const screenCard = document.getElementById("hero-screen-card");
-        const scrollPrompt = document.getElementById("hero-scroll-continue");
-        const play = () => {
-          if (head) {
-            gsap.fromTo(head, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: "power3.out", delay: 0.12 });
-          }
-          if (screenCard) {
-            gsap.fromTo(screenCard, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.22 });
-          }
-          if (scrollPrompt) {
-            gsap.to(scrollPrompt, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", delay: 0.55 });
-          }
-        };
-        if (window.__hannielLoaderDone) play();
-        else window.addEventListener("hanniel:loader-done", play, { once: true });
-      })();
-
-      // Hero "copy email" quick action
-      (function initHeroCopyEmail() {
-        const btn = document.getElementById("hero-copy-email");
-        if (!btn) return;
-        const label = btn.querySelector("span:last-child");
-        btn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText("hanniel404btw@gmail.com");
-          } catch (_) {}
-          if (label) {
-            const prev = label.textContent;
-            label.textContent = "copied!";
-            setTimeout(() => { label.textContent = prev; }, 1800);
-          }
-        });
-      })();
-
-      // Deep-link scroll: ?#hash or session handoff from the menu
-      (function initHashScroll() {
-        const scroller = document.getElementById("page-container");
-        if (!scroller) return;
-        const go = (hash) => {
-          const id = decodeURIComponent(hash.replace(/^#/, ""));
-          const el = id && document.getElementById(id);
-          if (!el) return false;
-          requestAnimationFrame(() => {
-            const y = el.getBoundingClientRect().top + scroller.scrollTop - 8;
-            if (window.hannielLenis) window.hannielLenis.scrollTo(y, { immediate: true });
-            else scroller.scrollTop = y;
-          });
-          return true;
-        };
-        let pending = null;
-        try { pending = sessionStorage.getItem("hanniel_scroll_to"); sessionStorage.removeItem("hanniel_scroll_to"); } catch (_) {}
-        const hash = pending || window.location.hash;
-        if (hash) {
-          setTimeout(() => go(hash), 350);
-        }
-        window.__hannielScrollToHash = go;
-      })();
-
-      // Auto grey-to-black text reveal below the hero (plays once on enter, never pins)
-      gsap.utils.toArray(".dj-craft .color-sweep, .dj-skills-sec .color-sweep, .dj-ai-sec .color-sweep").forEach((el) => {
-        const txt = el.textContent;
-        el.innerHTML = txt
-          .split("")
-          .map((c) => `<span class="sweep-ch">${c === " " ? "&nbsp;" : c}</span>`)
-          .join("");
-        const chars = el.querySelectorAll(".sweep-ch");
-        gsap.fromTo(
-          chars,
-          { color: "#8c8c87" },
-          {
-            color: "#111111",
-            stagger: 0.035,
-            duration: 0.45,
-            ease: "power1.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 75%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      });
-
-      // Initialize Story Cursor & Easter Eggs AFTER section pins
-      initStoryCursor();
       initEasterEggs();
-      ScrollTrigger.refresh();
-
-      // Chapter 02 Briefing Auto-Playing Listen Animation (deckerj.com: 11 Noise Bubbles -> Pink Strikethrough -> 6 Key Asks)
-      (function initBriefingStage() {
-        const stage = document.getElementById("proc-brief-stage");
-        const grid = document.getElementById("proc-brief-grid");
-        const countEl = document.getElementById("proc-brief-count");
-        if (!stage || !grid) return;
-
-        const CORE_ASKS = [
-          ["Board", "Activation is down 4.8%. Fix the hook."],
-          ["Product", "One clean story, zero template noise."],
-          ["CEO", "Users bounce right after landing."],
-          ["Design", "Playful craft + crisp typography."],
-          ["Data", "Clear flows boost retention 2x."],
-          ["Mobile", "Feel native on phone & desktop."],
-        ];
-
-        const NOISE_ASKS = [
-          ["Investor", "Can we add AI? Everyone has AI.", [8, 8]],
-          ["Sales", "Custom dashboard by Monday?", [52, 12]],
-          ["Marketing", "Copy competitor landing page?", [4, 42]],
-          ["Growth", "Popup on every single page.", [48, 36]],
-          ["Legal", "12-point disclaimer above fold.", [26, 66]],
-          ["Exec", "Do we really need research?", [56, 70]],
-        ];
-
-        grid.innerHTML = CORE_ASKS.map(
-          ([k, v]) => `<div class="proc-ask-pill"><b>${k}</b>${v}</div>`
-        ).join("");
-        const coreEls = Array.from(grid.querySelectorAll(".proc-ask-pill"));
-
-        NOISE_ASKS.forEach(([who, txt, [lx, ty]]) => {
-          const n = document.createElement("span");
-          n.className = "proc-noise-pill";
-          n.innerHTML = `<b>${who}</b>${txt}`;
-          n.style.left = `${lx}%`;
-          n.style.top = `${ty}%`;
-          stage.appendChild(n);
-        });
-        const noiseEls = Array.from(stage.querySelectorAll(".proc-noise-pill"));
-
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 });
-        tl.set(coreEls, { opacity: 0, scale: 0.85, y: 8 })
-          .set(noiseEls, { opacity: 0, scale: 0.7, y: 0, "--x": 0 })
-          .call(() => {
-            if (countEl) countEl.textContent = "12 client asks & noise...";
-          })
-          .to(noiseEls, { opacity: 1, scale: 1, duration: 0.32, stagger: 0.07, ease: "back.out(1.7)" })
-          .to({}, { duration: 0.5 })
-          .to(noiseEls, { "--x": 1, duration: 0.25, stagger: 0.06, ease: "power2.out" })
-          .to({}, { duration: 0.25 })
-          .to(noiseEls, {
-            opacity: 0,
-            scale: 0.55,
-            y: 24,
-            rotation: (i) => (i % 2 ? 12 : -12),
-            duration: 0.35,
-            stagger: 0.05,
-            ease: "power2.in",
-          })
-          .call(() => {
-            if (countEl) countEl.textContent = "filtered to 6 real goals ✓";
-          })
-          .to(coreEls, { opacity: 1, scale: 1, y: 0, duration: 0.38, stagger: 0.07, ease: "back.out(1.6)" })
-          .to({}, { duration: 2.2 });
-      })();
-
-      // Interactive Multitasking Process Stage (#aiShip: starts only when visible, Hold-to-Ship once then loops)
-      let isHoldingShip = false;
-      let hasShippedOnce = false;
-      (function initAiShip() {
-        const card = document.getElementById("aiShip");
-        if (!card) return;
-        const st = card.querySelector(".st-ship");
-        const scs = st.querySelectorAll(".ap-sc:not(#proc-ship-pr-sc)");
-        const steps = [...st.querySelectorAll(".ap-steps span")];
-        const ttl = document.getElementById("apTtl");
-        const holdStage = document.getElementById("ch2-feel");
-        const prStage = document.getElementById("proc-ship-pr-sc");
-        const TT = ["specs.md", "Hero404, sketch", "StoryCard.tsx", "ship · production"];
-        const DUR = [3400, 3400, 3200, 3600];
-        let s = 0;
-        let tm = 0;
-        let isActive = false;
-
-        const show = (n) => {
-          s = n;
-          st.dataset.s = n;
-          scs.forEach((x, k) => x.classList.toggle("on", k === n));
-          steps.forEach((x, k) => {
-            x.classList.toggle("on", k === n);
-            x.classList.toggle("pla", k === n);
-            x.classList.toggle("b", k === n);
-            x.classList.toggle("done", k < n);
-          });
-          if (ttl) ttl.textContent = TT[n];
-          if (n === 3) {
-            if (holdStage) holdStage.style.display = hasShippedOnce ? "none" : "grid";
-            if (prStage) prStage.style.display = hasShippedOnce ? "grid" : "none";
-            if (!hasShippedOnce) window.dispatchEvent(new Event("resize"));
-          }
-        };
-
-        const pauseBtn = document.getElementById("proc-pause-btn");
-        let isPaused = false;
-        if (pauseBtn) {
-          pauseBtn.addEventListener("click", () => {
-            isPaused = !isPaused;
-            pauseBtn.setAttribute("aria-pressed", String(isPaused));
-            pauseBtn.setAttribute("aria-label", isPaused ? "Play" : "Pause");
-            pauseBtn.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${isPaused ? "play_arrow" : "pause"}</span>`;
-            if (isPaused) clearTimeout(tm);
-            else loop2();
-          });
-        }
-
-        const loop2 = () => {
-          clearTimeout(tm);
-          if (!isActive || isPaused) return;
-          tm = setTimeout(() => {
-            if (!isHoldingShip && !isPaused && (s !== 3 || hasShippedOnce)) {
-              show((s + 1) % 4);
-            }
-            loop2();
-          }, DUR[s]);
-        };
-
-        window.addEventListener("hanniel:process-shipped", () => {
-          hasShippedOnce = true;
-          clearTimeout(tm);
-          tm = setTimeout(() => {
-            show(0);
-            loop2();
-          }, 2200);
-        });
-
-        steps.forEach((x, k) => {
-          x.addEventListener("click", () => {
-            clearTimeout(tm);
-            show(k);
-            loop2();
-          });
-        });
-
-        show(0);
-
-        const obs = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting && !isActive) {
-                isActive = true;
-                show(0);
-                loop2();
-              } else if (!entry.isIntersecting && isActive) {
-                isActive = false;
-                clearTimeout(tm);
-              }
-            });
-          },
-          { threshold: 0.35 }
-        );
-        obs.observe(card);
-      })();
-
-      // Exact deckerj.com Hold-to-Ship Dot-Grid Canvas + Burst (#aiFeel & #ch2-feel)
-      function initHoldToShip(st) {
-        if (!st) return;
-        const cv = st.querySelector(".ah-cv");
-        const btn = st.querySelector(".ah-btn");
-        const fill = st.querySelector(".ah-fill");
-        if (!cv || !btn || !fill) return;
-        const ctx = cv.getContext("2d");
-        let W = 0, H = 0, dpr = 1, raf = 0;
-        let P = { x: -999, y: -999 }, S = { x: -999, y: -999 };
-        let inside = false, prog = 0, holding = false, done = false, waves = [];
-        const GL = ["v2.4", "✓", "+12", "{ }", "60fps", "★", "a11y", "0 bugs"];
-
-        const size = () => {
-          const r = st.getBoundingClientRect();
-          dpr = Math.min(2, window.devicePixelRatio || 1);
-          W = r.width || 300;
-          H = r.height || 140;
-          cv.width = W * dpr;
-          cv.height = H * dpr;
-        };
-
-        const center = () => {
-          const a = st.getBoundingClientRect();
-          const b = btn.getBoundingClientRect();
-          return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
-        };
-
-        const burst = () => {
-          const c = center();
-          const palette = ["#1f3dff", "#ef2583", "#0a0a0a", "#5c8a00"];
-          GL.forEach((g, k) => {
-            const a = (k / GL.length) * Math.PI * 2 + 0.3;
-            const d = 95 + (k % 3) * 24;
-            const el = document.createElement("span");
-            el.className = "ah-pop";
-            el.textContent = g;
-            el.style.cssText = `left:${c.x}px;top:${c.y}px;--x:${Math.cos(a) * d * 1.25}px;--y:${Math.sin(a) * d * 0.75}px;--r:${(k % 2 ? 1 : -1) * (4 + k)}deg;color:${palette[k % 4]}`;
-            st.appendChild(el);
-            setTimeout(() => el.remove(), 1400);
-          });
-          waves.push({ t: performance.now(), ...c });
-        };
-
-        const finish = () => {
-          done = true;
-          holding = false;
-          isHoldingShip = false;
-          btn.classList.remove("hold");
-          btn.classList.add("ok");
-          fill.classList.replace("b", "gr");
-          burst();
-          window.dispatchEvent(new CustomEvent("hanniel:process-shipped"));
-          setTimeout(() => {
-            btn.classList.remove("ok");
-            fill.classList.replace("gr", "b");
-            prog = 0;
-            done = false;
-          }, 2200);
-        };
-
-        const start = () => {
-          if (done) return;
-          holding = true;
-          isHoldingShip = true;
-          btn.classList.add("hold");
-        };
-        const stop = () => {
-          holding = false;
-          isHoldingShip = false;
-          btn.classList.remove("hold");
-        };
-
-        btn.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-          start();
-        });
-        btn.addEventListener("pointerup", stop);
-        btn.addEventListener("pointercancel", stop);
-        btn.addEventListener("pointerleave", stop);
-        btn.addEventListener("keydown", (e) => {
-          if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-            e.preventDefault();
-            start();
-          }
-        });
-        btn.addEventListener("keyup", (e) => {
-          if (e.key === " " || e.key === "Enter") stop();
-        });
-
-        st.addEventListener("pointermove", (e) => {
-          if (e.pointerType === "touch" && !holding) return;
-          const r = st.getBoundingClientRect();
-          P.x = e.clientX - r.left;
-          P.y = e.clientY - r.top;
-          inside = true;
-        });
-        st.addEventListener("pointerleave", () => {
-          inside = false;
-        });
-
-        const draw = (now) => {
-          if (holding && !done) {
-            prog = Math.min(1, prog + 1 / 60 / 1.05);
-            if (prog >= 1) finish();
-          } else if (!done) {
-            prog = Math.max(0, prog - 1 / 60 / 0.35);
-          }
-          fill.style.setProperty("--p", done ? 1 : prog);
-
-          if (W === 0 || H === 0) size();
-          const tx = inside ? P.x : -999;
-          const ty = inside ? P.y : -999;
-          S.x += (tx - S.x) * (tx < -500 ? 1 : 0.16);
-          S.y += (ty - S.y) * (ty < -500 ? 1 : 0.16);
-
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, W, H);
-
-          const G = 22, ox = (W % G) / 2, oy = (H % G) / 2, c = center();
-          waves = waves.filter((w) => now - w.t < 1400);
-          for (let y = oy; y <= H; y += G) {
-            for (let x = ox; x <= W; x += G) {
-              const d = Math.hypot(x - S.x, y - S.y);
-              const f = Math.max(0, 1 - d / 130);
-              const ff = f * f * (3 - 2 * f);
-              let wv = 0;
-              for (const w of waves) {
-                const age = (now - w.t) / 1000;
-                const R2 = age * 520;
-                const dd = Math.hypot(x - w.x, y - w.y);
-                wv = Math.max(wv, Math.max(0, 1 - Math.abs(dd - R2) / 40) * (1 - age / 1.4));
-              }
-              const hb = holding ? Math.max(0, 1 - Math.hypot(x - c.x, (y - c.y) * 1.8) / (140 + prog * 90)) * prog : 0;
-              const k = Math.max(ff, wv, hb);
-              const r = 1.1 + k * 2.6;
-              let dx = 0, dy = 0;
-              if (d > 0 && ff > 0) {
-                dx = ((x - S.x) / d) * ff * 6;
-                dy = ((y - S.y) / d) * ff * 6;
-              }
-              ctx.fillStyle = k > 0.02
-                ? `rgba(${Math.round(20 + 11 * k)},${Math.round(20 + 41 * k)},${Math.round(20 + 235 * k)},${0.18 + k * 0.72})`
-                : "rgba(120,125,140,0.22)";
-              ctx.beginPath();
-              ctx.arc(x + dx, y + dy, r, 0, 6.283);
-              ctx.fill();
-            }
-          }
-          raf = requestAnimationFrame(draw);
-        };
-
-        window.addEventListener("resize", size);
-        size();
-        raf = requestAnimationFrame(draw);
-      }
-
-      initHoldToShip(document.getElementById("ch2-feel"));
-
-      // Reveal & loop .aic and .lp entrance animations inside #page-container
-      document.querySelectorAll(".aic, .lp").forEach((el) => {
-        ScrollTrigger.create({
-          trigger: el,
-          scroller: pageContainer || window,
-          start: "top 86%",
-          onEnter: () => el.classList.add("in"),
-        });
-      });
-
-      window.addEventListener("hanniel:theme-changed", () => {
-        ScrollTrigger.refresh();
-      });
-
-      // Chapter 01 Interactive Manifesto Pills
-      (function initCh1Manifesto() {
-        const actionPill = document.getElementById("ch1-action-pill");
-        const actionInner = document.getElementById("ch1-action-inner");
-        const negWrap = document.getElementById("ch1-neg-wrap");
-        const negEl = document.getElementById("ch1-neg");
-        const notWrap = document.getElementById("ch1-not-wrap");
-        const notEl = document.getElementById("ch1-not");
-        const boringPill = document.getElementById("ch1-pill-boring");
-        const predictablePill = document.getElementById("ch1-pill-predictable");
-        if (!actionPill || !actionInner || !negEl || !notWrap || !notEl || !boringPill || !predictablePill) return;
-
-        const ACTION_STATES = [
-          { word: "create", img: "assets/Paintbrush.png" },
-          { word: "design", img: "assets/Artist Palette.gif" },
-          { word: "cook", img: "assets/Brain.gif" },
-          { word: "write", img: "assets/Writing Hand Dark Skin Tone.gif" },
-          { word: "animate", img: "assets/Clapper Board.gif" },
-          { word: "code", img: "assets/keyboard.png" },
-        ];
-
-        const TOGGLE_CONFIG = {
-          boring: {
-            neg: { word: "boring", img: "assets/Face-Vomiting.gif" },
-            pos: { word: "amazing", img: "assets/Star-Struck.gif" },
-          },
-          predictable: {
-            neg: { word: "predictable", img: "assets/Unamused Face.gif" },
-            pos: { word: "original", img: "assets/Smiling Face with Sunglasses.gif" },
-          },
-        };
-
-        // Preload all Chapter 01 GIFs & PNGs for zero flicker
-        [
-          ...ACTION_STATES.map((s) => s.img),
-          TOGGLE_CONFIG.boring.pos.img,
-          TOGGLE_CONFIG.predictable.pos.img,
-        ].forEach((src) => {
-          const im = new Image();
-          im.src = src;
-        });
-
-        function splitToChars(word) {
-          return word
-            .split("")
-            .map((ch) => `<span class="ch1-ch">${ch === " " ? "&nbsp;" : ch}</span>`)
-            .join("");
-        }
-
-        // Initialize character spans for all pills
-        [actionInner, boringPill.querySelector(".ch1-word-inner"), predictablePill.querySelector(".ch1-word-inner")].forEach(
-          (el) => {
-            if (el) el.innerHTML = splitToChars(el.textContent.trim());
-          }
-        );
-
-        function transitionPill(pillEl, nextData, onDone) {
-          const emojiEl = pillEl.querySelector(".ch1-emoji");
-          const wordInner = pillEl.querySelector(".ch1-word-inner");
-          const oldChars = wordInner.querySelectorAll(".ch1-ch");
-
-          // Pop out emoji
-          gsap.to(emojiEl, {
-            scale: 0,
-            rotate: -18,
-            opacity: 0,
-            duration: 0.16,
-            ease: "back.in(2)",
-            onComplete: () => {
-              emojiEl.src = nextData.img;
-              gsap.fromTo(
-                emojiEl,
-                { scale: 0, rotate: -14, opacity: 0 },
-                { scale: 1, rotate: 0, opacity: 1, duration: 0.36, ease: "back.out(2.4)" }
-              );
-            },
-          });
-
-          // Staggered letter-by-letter slide out -> smooth width -> staggered slide in
-          gsap.to(oldChars, {
-            yPercent: -120,
-            opacity: 0,
-            duration: 0.18,
-            stagger: 0.018,
-            ease: "power2.in",
-            onComplete: () => {
-              const startW = pillEl.getBoundingClientRect().width;
-              pillEl.style.width = "auto";
-              wordInner.innerHTML = splitToChars(nextData.word);
-              const targetW = pillEl.getBoundingClientRect().width;
-              pillEl.style.width = `${startW}px`;
-
-              gsap.to(pillEl, {
-                width: targetW,
-                duration: 0.38,
-                ease: "power3.out",
-                onComplete: () => {
-                  pillEl.style.width = "auto";
-                },
-              });
-
-              const newChars = wordInner.querySelectorAll(".ch1-ch");
-              gsap.fromTo(
-                newChars,
-                { yPercent: 120, opacity: 0 },
-                {
-                  yPercent: 0,
-                  opacity: 1,
-                  duration: 0.32,
-                  stagger: 0.024,
-                  ease: "power3.out",
-                  onComplete: () => {
-                    if (onDone) onDone();
-                  },
-                }
-              );
-            },
-          });
-        }
-
-        // A. Action Pill: auto-cycles after delay + cycles on hover (greater delay: 1750ms) + tap on touch
-        let actionIdx = 0;
-        let cycleTimer = null;
-        let autoStartTimer = null;
-        let actionAnimating = false;
-        const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-
-        const part2Container = document.getElementById("intro-part2");
-        function advanceActionVerb(force = false) {
-          if (actionAnimating) return;
-          if (!force && part2Container) {
-            const st = getComputedStyle(part2Container);
-            if (st.visibility === "hidden" || parseFloat(st.opacity) < 0.6) return;
-            const r = part2Container.getBoundingClientRect();
-            if (r.bottom < 0 || r.top > window.innerHeight) return;
-          }
-          actionAnimating = true;
-          actionIdx = (actionIdx + 1) % ACTION_STATES.length;
-          transitionPill(actionPill, ACTION_STATES[actionIdx], () => {
-            actionAnimating = false;
-          });
-        }
-
-        function startActionCycle(delayMs = 1750) {
-          clearInterval(cycleTimer);
-          cycleTimer = setInterval(advanceActionVerb, delayMs);
-        }
-
-        // Start automatic cycling after initial delay even if not hovered
-        autoStartTimer = setTimeout(() => {
-          startActionCycle(1750);
-        }, 2200);
-
-        actionPill.addEventListener("mouseenter", () => {
-          if (isCoarsePointer) return;
-          clearTimeout(autoStartTimer);
-          startActionCycle(1750);
-        });
-
-        actionPill.addEventListener("mouseleave", () => {
-          startActionCycle(2100);
-        });
-
-        actionPill.addEventListener("click", () => {
-          advanceActionVerb(true);
-        });
-
-        actionPill.addEventListener("keydown", (e) => {
-          if (e.key === " " || e.key === "Enter") {
-            e.preventDefault();
-            advanceActionVerb(true);
-          }
-        });
-
-        // B/C/D. Negative <-> Positive Toggle Pills & Exact Grammar ("aren't" <-> "are", plus "not" if amazing + predictable)
-        const toggleState = { boring: false, predictable: false };
-        let currentNeg = "aren't";
-        let currentNotVisible = false;
-
-        function updateGrammarWords() {
-          const nextNeg = toggleState.boring ? "are" : "aren't";
-          const nextNotVisible = toggleState.boring && !toggleState.predictable;
-
-          if (nextNeg !== currentNeg) {
-            currentNeg = nextNeg;
-            gsap.to(negEl, {
-              yPercent: -110,
-              opacity: 0,
-              duration: 0.18,
-              ease: "power2.in",
-              onComplete: () => {
-                const startW = negWrap.getBoundingClientRect().width;
-                negWrap.style.width = "auto";
-                negEl.textContent = nextNeg;
-                negEl.classList.toggle("is-positive", nextNeg === "are");
-                const targetW = negWrap.getBoundingClientRect().width;
-                negWrap.style.width = `${startW}px`;
-                gsap.to(negWrap, {
-                  width: targetW,
-                  duration: 0.34,
-                  ease: "power3.out",
-                  onComplete: () => {
-                    negWrap.style.width = "auto";
-                  },
-                });
-                gsap.fromTo(
-                  negEl,
-                  { yPercent: 110, opacity: 0 },
-                  { yPercent: 0, opacity: 1, duration: 0.28, ease: "power3.out" }
-                );
-              },
-            });
-          }
-
-          if (nextNotVisible !== currentNotVisible) {
-            currentNotVisible = nextNotVisible;
-            if (nextNotVisible) {
-              notWrap.style.width = "auto";
-              const targetW = notWrap.scrollWidth;
-              notWrap.style.width = "0px";
-              gsap.to(notWrap, {
-                width: targetW,
-                opacity: 1,
-                margin: "0 0.02em",
-                duration: 0.34,
-                ease: "power3.out",
-                onComplete: () => {
-                  notWrap.style.width = "auto";
-                },
-              });
-              gsap.fromTo(
-                notEl,
-                { yPercent: 100, opacity: 0 },
-                { yPercent: 0, opacity: 1, duration: 0.3, ease: "power3.out" }
-              );
-            } else {
-              const startW = notWrap.getBoundingClientRect().width;
-              notWrap.style.width = `${startW}px`;
-              gsap.to(notEl, { yPercent: -100, opacity: 0, duration: 0.18, ease: "power2.in" });
-              gsap.to(notWrap, {
-                width: 0,
-                opacity: 0,
-                margin: "0 -0.12em",
-                duration: 0.3,
-                ease: "power3.inOut",
-              });
-            }
-          }
-        }
-
-        function celebrateConfetti(pillEl, isDouble) {
-          const rect = pillEl.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const count = isDouble ? 44 : 26;
-          const palette = ["#3b5bdb", "#12b886", "#fcc419", "#ef2583", "#7950f2", "#38bdf8", "#4ade80"];
-          for (let i = 0; i < count; i++) {
-            const p = document.createElement("span");
-            p.className = "ch1-confetti-piece";
-            p.style.background = palette[i % palette.length];
-            p.style.left = `${cx}px`;
-            p.style.top = `${cy}px`;
-            p.style.width = `${7 + Math.random() * 6}px`;
-            p.style.height = `${5 + Math.random() * 5}px`;
-            document.body.appendChild(p);
-            const ang = -Math.PI + Math.random() * Math.PI * 2;
-            const spread = (isDouble ? 130 : 85) + Math.random() * 110;
-            const dx = Math.cos(ang) * spread;
-            const dy = Math.sin(ang) * spread - 40;
-            gsap
-              .timeline({ onComplete: () => p.remove() })
-              .to(p, {
-                x: dx,
-                y: dy,
-                rotation: (Math.random() - 0.5) * 420,
-                duration: 0.65 + Math.random() * 0.25,
-                ease: "power3.out",
-              })
-              .to(
-                p,
-                {
-                  opacity: 0,
-                  scale: 0.5,
-                  duration: 0.55,
-                  ease: "power2.out",
-                },
-                "-=0.25"
-              );
-          }
-        }
-
-        function wireTogglePill(pillEl, key) {
-          const cfg = TOGGLE_CONFIG[key];
-          pillEl.addEventListener("click", () => {
-            toggleState[key] = !toggleState[key];
-            const isPos = toggleState[key];
-            pillEl.setAttribute("aria-pressed", String(isPos));
-            pillEl.classList.toggle("is-positive", isPos);
-
-            gsap
-              .timeline()
-              .to(pillEl, { scale: 0.92, duration: 0.09, ease: "power2.in" })
-              .to(pillEl, { scale: 1.05, duration: 0.18, ease: "back.out(2)" })
-              .to(pillEl, { scale: 1, duration: 0.18, ease: "power2.out" });
-
-            transitionPill(pillEl, isPos ? cfg.pos : cfg.neg);
-            updateGrammarWords();
-
-            const positiveCount = (toggleState.boring ? 1 : 0) + (toggleState.predictable ? 1 : 0);
-            if (isPos) {
-              celebrateConfetti(pillEl, positiveCount === 2);
-            }
-            window.dispatchEvent(
-              new CustomEvent("hanniel:ch1-state", {
-                detail: {
-                  positiveCount,
-                  bothPositive: positiveCount === 2,
-                },
-              })
-            );
-          });
-        }
-
-        wireTogglePill(boringPill, "boring");
-        wireTogglePill(predictablePill, "predictable");
-
-        // Scale up on hover (hold until mouseleave) + 1s-delay looping wiggle + tactile pointerdown/up press
-        [actionPill, boringPill, predictablePill].forEach((pillEl) => {
-          let wiggleLoop = null;
-          let isHovered = false;
-
-          pillEl.addEventListener("mouseenter", () => {
-            isHovered = true;
-            gsap.to(pillEl, { scale: 1.08, duration: 0.25, ease: "back.out(2)" });
-            if (wiggleLoop) wiggleLoop.kill();
-            wiggleLoop = gsap.timeline({ repeat: -1, repeatDelay: 1 });
-            wiggleLoop
-              .to(pillEl, { rotation: -3.5, duration: 0.1, ease: "sine.inOut" })
-              .to(pillEl, { rotation: 3.5, duration: 0.12, ease: "sine.inOut" })
-              .to(pillEl, { rotation: -2, duration: 0.1, ease: "sine.inOut" })
-              .to(pillEl, { rotation: 0, duration: 0.12, ease: "sine.out" });
-          });
-
-          pillEl.addEventListener("pointerdown", () => {
-            gsap.to(pillEl, { scale: 0.91, duration: 0.08, ease: "power2.in", overwrite: "auto" });
-          });
-
-          pillEl.addEventListener("pointerup", () => {
-            gsap
-              .timeline()
-              .to(pillEl, { scale: 1.12, duration: 0.16, ease: "back.out(2.2)" })
-              .to(pillEl, { scale: isHovered ? 1.08 : 1, duration: 0.18, ease: "power2.out" });
-          });
-
-          pillEl.addEventListener("mouseleave", () => {
-            isHovered = false;
-            if (wiggleLoop) {
-              wiggleLoop.kill();
-              wiggleLoop = null;
-            }
-            gsap.to(pillEl, { scale: 1, rotation: 0, duration: 0.24, ease: "power2.out" });
-          });
-        });
-      })();
+      registerActiveViewCleanup(mountHomeView());
+      initStoryCursor();
+      initPageTransitions();
     </script>
   </body>
 </html>

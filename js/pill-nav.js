@@ -1,4 +1,6 @@
 // Single Movable Top-Center Pill (Playful Craft hanniel404btw + Menu Button)
+import { pagePath } from "./paths.js";
+
 const THEME_KEY = "hanniel404btw_theme";
 
 export function getSavedTheme() {
@@ -22,7 +24,7 @@ export function initPillNav() {
     pill.id = "nav-pill-container";
     pill.className = "nav-pill";
     pill.innerHTML = `
-      <a href="index.html" class="nav-pill-brand-slot" id="nav-pill-brand-slot" aria-label="hanniel404btw home">
+      <a href="${pagePath("")}" class="nav-pill-brand-slot" id="nav-pill-brand-slot" aria-label="hanniel404btw home">
         <span class="brand-lockup">
           <span class="brand-main">hanniel404</span><span class="brand-btw">btw</span>
         </span>

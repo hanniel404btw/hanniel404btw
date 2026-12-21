@@ -1,4 +1,6 @@
-// Project Data (TheChubbitz)
+// Project Data (TheChubbitz) — root-safe asset URLs for `/` and `/projects/`
+import { assetPath } from "./paths.js";
+
 export const PROJECTS_DATA = [
   {
     id: "chubbitz",
@@ -16,7 +18,7 @@ export const PROJECTS_DATA = [
       "Client work for @TheChubbitz: a tactile sketchbook website for a 3D animated series where brands sponsor custom characters living in a virtual world. Original concept, characters & brand by the client; I designed and built the site.",
     howMade:
       "My role: design + build. Built as a zero-build static multi-page site using inline SVG feTurbulence displacement filters on ::before pseudo-elements so card borders wobble while text stays razor sharp, paired with 7 fps stepped CSS line boil.",
-    tools: ["HTML5 & CSS3", "Vanilla JS", "SVG feTurbulence", "GSAP Springs"],
+    tools: ["HTML5 & CSS3", "Vanilla JS", "SVG feTurbulence", "GSAP Springs", "Figma", "Canva"],
     notes: "Client work · Built for @TheChubbitz (original concept & brand by the client). Live at thechubbitz.netlify.app.",
     renderCard: () => `
       <div class="card-chubbitz">
@@ -32,8 +34,8 @@ export const PROJECTS_DATA = [
 
         <div class="chub-visual" style="overflow:hidden;padding:0;">
           <video
-            src="assets/projects/random_chub.mp4"
-            poster="assets/projects/embed_banner.png"
+            src="${assetPath("assets/projects/random_chub.mp4")}"
+            poster="${assetPath("assets/projects/embed_banner.png")}"
             autoplay
             loop
             muted

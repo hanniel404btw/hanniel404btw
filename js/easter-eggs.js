@@ -1,5 +1,9 @@
-// Easter Eggs: Bouncing DVD 404 + Cursor Wardrobe (Opens Desktop Window + Pins Icon to Taskbar)
+// Easter Eggs & Taskbar Windows: Bouncing DVD 404 + Cursor Wardrobe + About
+// Windows launch directly from their taskbar icon to the screen center and shrink back into that icon on close.
+import { assetPath } from "./paths.js";
+
 const PINNED_EGGS_KEY = "hanniel404btw_eggs";
+let initialized = false;
 
 function getPinnedEggs() {
   try {
@@ -19,67 +23,113 @@ function savePinnedEgg(id) {
   }
 }
 
-const EGG_META = {
-  dvd: {
-    id: "dvd",
-    title: "DVD 404",
-    iconSvg: `
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="#F3F0FF" stroke="#7950F2"/>
-        <circle cx="12" cy="12" r="2.5" fill="#7950F2"/>
-      </svg>
-    `,
-  },
-  wardrobe: {
-    id: "wardrobe",
-    title: "Cursor Wardrobe",
-    iconSvg: `
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2l2.4 5.4L20 8.5l-4 4 1 5.8-5-2.7-5 2.7 1-5.8-4-4 5.6-1.1z" fill="#FCC419" stroke="#111111"/>
-      </svg>
-    `,
-  },
-  about: {
-    id: "about",
-    title: "About",
-    iconSvg: `<img class="tb-app-img" src="assets/finder.png" alt="" aria-hidden="true" />`,
-  },
-};
+function getEggMeta() {
+  return {
+    dvd: {
+      id: "dvd",
+      title: "DVD 404",
+      iconSvg: `<img class="tb-app-img" src="${assetPath("assets/Optical Disk.png")}" alt="" aria-hidden="true" />`,
+    },
+    wardrobe: {
+      id: "wardrobe",
+      title: "Cursor Wardrobe",
+      iconSvg: `<img class="tb-app-img" src="${assetPath("assets/Gear.png")}" alt="" aria-hidden="true" />`,
+    },
+    about: {
+      id: "about",
+      title: "About",
+      iconSvg: `<img class="tb-app-img" src="${assetPath("assets/finder.png")}" alt="" aria-hidden="true" />`,
+    },
+  };
+}
 
 export function initEasterEggs() {
+  if (initialized) return;
+  initialized = true;
+
   const openWindows = new Map();
+
+  function findTaskbarButton(id) {
+    const bar = document.getElementById("app-taskbar");
+    if (!bar) return null;
+    return bar.querySelector(`[data-egg="${id}"]`) || bar.querySelector(`[data-egg-pin="${id}"]`);
+  }
+
+  function setTaskbarOpenIndicator(id, isOpen) {
+    const btn = findTaskbarButton(id);
+    if (btn) btn.classList.toggle("is-window-open", isOpen);
+  }
 
   function pinEggToTaskbar(id) {
     savePinnedEgg(id);
     const bar = document.getElementById("app-taskbar");
-    if (!bar || bar.querySelector(`[data-egg-pin="${id}"]`) || bar.querySelector(`[data-egg="${id}"]`)) return;
+    if (!bar || findTaskbarButton(id)) return;
 
-    const meta = EGG_META[id];
+    const meta = getEggMeta()[id];
+    if (!meta) return;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "tb-app-btn tb-egg-pin";
+    btn.className = "tb-app-btn tb-egg-pin egg-trigger";
+    btn.dataset.tbItem = id;
     btn.dataset.eggPin = id;
+    btn.dataset.egg = id;
     btn.setAttribute("aria-label", meta.title);
     btn.innerHTML = `${meta.iconSvg}<span class="tb-tooltip" role="tooltip">${meta.title}</span>`;
-    btn.addEventListener("click", () => openEggWindow(id));
 
     bar.appendChild(btn);
     gsap.fromTo(btn, { scale: 0, width: 0 }, { scale: 1, width: 38, duration: 0.45, ease: "back.out(2)" });
   }
 
-  // Restore previously discovered eggs on the taskbar
   setTimeout(() => {
+    const meta = getEggMeta();
     getPinnedEggs().forEach((id) => {
-      if (EGG_META[id]) pinEggToTaskbar(id);
+      if (meta[id]) pinEggToTaskbar(id);
     });
   }, 150);
 
-  function openEggWindow(id) {
+  function computeIconDeltaFromCenter(id, fallbackEl = null) {
+    const targetEl = findTaskbarButton(id) || fallbackEl;
+    if (!targetEl) return { dx: 0, dy: window.innerHeight * 0.42 };
+    const r = targetEl.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return { dx: 0, dy: window.innerHeight * 0.42 };
+    const iconCx = r.left + r.width / 2;
+    const iconCy = r.top + r.height / 2;
+    return {
+      dx: iconCx - window.innerWidth / 2,
+      dy: iconCy - window.innerHeight / 2,
+    };
+  }
+
+  function closeEggWindow(id) {
+    const entry = openWindows.get(id);
+    if (!entry || entry.closing) return;
+    entry.closing = true;
+    if (entry.rafId) cancelAnimationFrame(entry.rafId);
+    setTaskbarOpenIndicator(id, false);
+
+    const { dx, dy } = computeIconDeltaFromCenter(id, entry.sourceEl);
+    gsap.to(entry.win, {
+      x: dx,
+      y: dy,
+      scale: 0.12,
+      rotation: 0,
+      opacity: 0,
+      duration: 0.34,
+      ease: "power3.in",
+      overwrite: "auto",
+      onComplete: () => {
+        entry.win.remove();
+        openWindows.delete(id);
+      },
+    });
+  }
+
+  function openEggWindow(id, sourceEl = null) {
     pinEggToTaskbar(id);
 
+    // Clicking an already-open taskbar icon minimizes it back into the taskbar icon
     if (openWindows.has(id)) {
-      const existing = openWindows.get(id);
-      gsap.fromTo(existing, { scale: 0.96 }, { scale: 1, duration: 0.3, ease: "back.out(1.7)" });
+      closeEggWindow(id);
       return;
     }
 
@@ -172,7 +222,7 @@ export function initEasterEggs() {
             <span>Storytelling</span>
           </div>
           <div class="about-win-foot">
-            <span>hanniel404btw@gmail.com</span>
+            <a href="${assetPath("assets/Hanniel-CV.pdf")}" download="Hanniel-CV.pdf" class="about-cv-link">Download CV ↓</a>
             <span>github.com/hanniel404btw</span>
           </div>
         </div>
@@ -180,19 +230,35 @@ export function initEasterEggs() {
     }
 
     document.body.appendChild(win);
-    openWindows.set(id, win);
+    const entry = { win, sourceEl, rafId: null, closing: false };
+    openWindows.set(id, entry);
+    setTaskbarOpenIndicator(id, true);
 
-    gsap.fromTo(
-      win,
-      { scale: 0.85, opacity: 0, y: 18 },
-      { scale: 1, opacity: 1, y: 0, duration: 0.42, ease: "back.out(1.6)" }
-    );
+    const { dx, dy } = computeIconDeltaFromCenter(id, sourceEl);
+    gsap.set(win, {
+      left: "50%",
+      top: "50%",
+      xPercent: -50,
+      yPercent: -50,
+      x: dx,
+      y: dy,
+      scale: 0.14,
+      opacity: 0.15,
+    });
 
-    // Smooth GSAP quickTo dragging with subtle velocity tilt
+    gsap.to(win, {
+      x: 0,
+      y: 0,
+      scale: 1,
+      opacity: 1,
+      duration: 0.46,
+      ease: "back.out(1.36)",
+    });
+
     const bar = win.querySelector(".egg-win-bar");
-    const qX = gsap.quickTo(win, "x", { duration: 0.24, ease: "power3.out" });
-    const qY = gsap.quickTo(win, "y", { duration: 0.24, ease: "power3.out" });
-    const qRot = gsap.quickTo(win, "rotation", { duration: 0.28, ease: "power2.out" });
+    const qX = gsap.quickTo(win, "x", { duration: 0.22, ease: "power3.out" });
+    const qY = gsap.quickTo(win, "y", { duration: 0.22, ease: "power3.out" });
+    const qRot = gsap.quickTo(win, "rotation", { duration: 0.26, ease: "power2.out" });
 
     let drag = false;
     let sx = 0;
@@ -209,10 +275,14 @@ export function initEasterEggs() {
       sx = e.clientX;
       sy = e.clientY;
       lastPx = e.clientX;
-      ox = cx;
-      oy = cy;
+      ox = Number(gsap.getProperty(win, "x")) || 0;
+      oy = Number(gsap.getProperty(win, "y")) || 0;
+      cx = ox;
+      cy = oy;
       bar.style.cursor = "grabbing";
-      bar.setPointerCapture(e.pointerId);
+      try {
+        bar.setPointerCapture(e.pointerId);
+      } catch (_) {}
     });
 
     bar.addEventListener("pointermove", (e) => {
@@ -236,21 +306,7 @@ export function initEasterEggs() {
     bar.addEventListener("pointerup", endWinDrag);
     bar.addEventListener("pointercancel", endWinDrag);
 
-    let rafId = null;
-
-    win.querySelector(".egg-win-close").addEventListener("click", () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      gsap.to(win, {
-        scale: 0.85,
-        opacity: 0,
-        duration: 0.22,
-        ease: "power2.in",
-        onComplete: () => {
-          win.remove();
-          openWindows.delete(id);
-        },
-      });
-    });
+    win.querySelector(".egg-win-close").addEventListener("click", () => closeEggWindow(id));
 
     if (id === "dvd") {
       const stage = win.querySelector("#dvd-stage");
@@ -265,7 +321,7 @@ export function initEasterEggs() {
       let corners = 0;
 
       function bounceTick() {
-        if (!win.isConnected) return;
+        if (!win.isConnected || entry.closing) return;
         const maxX = Math.max(10, stage.clientWidth - logo.offsetWidth);
         const maxY = Math.max(10, stage.clientHeight - logo.offsetHeight);
         x += vx;
@@ -295,9 +351,9 @@ export function initEasterEggs() {
         }
 
         logo.style.transform = `translate(${x}px, ${y}px)`;
-        rafId = requestAnimationFrame(bounceTick);
+        entry.rafId = requestAnimationFrame(bounceTick);
       }
-      rafId = requestAnimationFrame(bounceTick);
+      entry.rafId = requestAnimationFrame(bounceTick);
     }
 
     if (id === "wardrobe") {
@@ -324,8 +380,12 @@ export function initEasterEggs() {
     }
   }
 
-  document.querySelectorAll("[data-egg]").forEach((trigger) => {
-    trigger.addEventListener("click", () => openEggWindow(trigger.dataset.egg));
+  // Event delegation so reordered taskbar items or swapped DOM views always work
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented) return;
+    const trigger = e.target.closest("[data-egg]");
+    if (!trigger) return;
+    openEggWindow(trigger.dataset.egg, trigger);
   });
 
   window.addEventListener("hanniel:open-about", () => openEggWindow("about"));

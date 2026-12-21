@@ -459,12 +459,36 @@ body {
 .trapdoor-contact-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.65rem 1.25rem;
 }
 
 .trapdoor-contact-links a:hover {
-  color: #ffffff;
+  color: var(--trapdoor-ink);
   text-decoration: underline;
+}
+
+.trapdoor-cv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 32px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink) !important;
+  border: 1.5px solid var(--border-ink);
+  box-shadow: 0 2.5px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.trapdoor-cv-pill:hover {
+  transform: translateY(-2px);
+  text-decoration: none !important;
 }
 
 @media (max-width: 720px) {
@@ -822,7 +846,9 @@ body.has-trapdoor-open .app-taskbar {
   background: var(--mui-primary-soft);
 }
 
-.tb-app-btn.active::after {
+.tb-app-btn.active::after,
+.tb-app-btn.is-window-open::after,
+.tb-theme-btn.is-window-open::after {
   content: "";
   position: absolute;
   bottom: 2px;
@@ -834,6 +860,26 @@ body.has-trapdoor-open .app-taskbar {
   background: var(--mui-primary);
 }
 
+.tb-app-btn.is-window-open::after,
+.tb-theme-btn.is-window-open::after {
+  width: 6px;
+  height: 4px;
+}
+
+[data-tb-item] {
+  touch-action: none;
+  user-select: none;
+}
+
+[data-tb-item].is-tb-dragging {
+  z-index: 30;
+  cursor: grabbing !important;
+}
+
+[data-tb-item].is-tb-dragging .tb-tooltip {
+  opacity: 0 !important;
+}
+
 .tb-divider {
   width: 1.5px;
   height: 24px;
@@ -841,7 +887,7 @@ body.has-trapdoor-open .app-taskbar {
   margin: 0 2px;
 }
 
-/* --- Redesigned Interactive Footer (.pla Pills + Oversized Wordmark + Stickers + Bottom Socials) --- */
+/* --- Redesigned Interactive Footer (deckerj-Styled Email Pill + CV Download + Canva Frame 404 Wordmark + Socials) --- */
 .site-footer {
   position: relative;
   margin-top: 48px;
@@ -868,96 +914,170 @@ body.has-trapdoor-open .app-taskbar {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 34px;
+  gap: 14px;
+  margin-bottom: 42px;
 }
 
-.footer-pla {
-  position: relative;
+/* deckerj.com-styled .mail pill with actual email + Copy capsule */
+.footer-mail-pill {
+  height: 54px;
+  max-width: calc(100vw - 24px);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 0 4px 0 var(--shadow-ink);
+  rotate: -1.5deg;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 46px;
-  padding: 0 20px;
-  border-radius: 999px;
-  border: 2px solid var(--border-ink);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 14.5px;
+  gap: 12px;
+  padding: 0 6px 0 18px;
   color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 3px 0 var(--shadow-ink);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.footer-pla.b {
-  background: var(--surface);
-  border-color: var(--border-ink);
-  color: var(--ink);
-}
-
-.footer-pla.gr,
-.footer-pla.is-copied {
-  background: var(--mui-mint-soft);
-  color: #099268;
-}
-
-.footer-pla.light {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.footer-pla:hover {
+.footer-mail-pill:hover {
+  rotate: 0deg;
   transform: translateY(-2px);
 }
 
-.footer-pla:active {
+.footer-mail-pill:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--shadow-ink);
 }
 
-.fc-status {
+.footer-mail-addr {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 14.5px;
+  gap: 9px;
+  font-family: var(--font-body);
   font-weight: 700;
+  font-size: clamp(0.84rem, 2.2vw, 0.98rem);
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.footer-pla.is-copied .fc-status {
-  background: transparent;
-  color: #ffffff;
+.footer-mail-addr svg {
+  flex-shrink: 0;
+  color: var(--mui-primary);
 }
 
-.fc-check-svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 22;
-  stroke-dashoffset: 22;
-  animation: fcCheckDraw 0.35s ease forwards;
+.footer-mail-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  min-width: 78px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  border: 1.5px solid var(--border-ink);
+  box-shadow: 0 2px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111111;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.16s ease;
 }
 
-@keyframes fcCheckDraw {
-  to { stroke-dashoffset: 0; }
+[data-theme="dark"] .footer-mail-copy {
+  color: var(--ink);
 }
 
-.footer-confetti-dot {
-  position: fixed;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.footer-mail-copy:hover {
+  background: #e6ebff;
+}
+
+.footer-mail-copy:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Explicit black "Copied!" text with zero confetti, held for 5s */
+.footer-mail-copy.is-copied {
+  background: #e6fcf5;
+  border-color: #111111;
+  color: #111111 !important;
+}
+
+.footer-cv-pill {
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 0 4px 0 var(--shadow-ink);
+  rotate: 1.5deg;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.3s ease, box-shadow 0.2s ease;
+}
+
+.footer-cv-pill:hover {
+  rotate: 0deg;
+  transform: translateY(-2px);
+}
+
+.footer-cv-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+/* Reusable quentinbrivet.fr-Inspired Live Canva/Figma Selection Bounding Frame */
+.canva-sel-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #3b5bdb;
+  padding: 0.1em 0.24em;
+}
+
+.canva-sel-box .cs-c {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.8px solid #3b5bdb;
+  border-radius: 1.5px;
   pointer-events: none;
-  z-index: 960;
+}
+
+.canva-sel-box .cs-c.tl { left: -5px; top: -5px; }
+.canva-sel-box .cs-c.tr { right: -5px; top: -5px; }
+.canva-sel-box .cs-c.bl { left: -5px; bottom: -5px; }
+.canva-sel-box .cs-c.br { right: -5px; bottom: -5px; }
+
+.canva-sel-tag {
+  position: absolute;
+  left: -1.5px;
+  bottom: calc(100% + 7px);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #3b5bdb;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.canva-sel-box.is-footer-sel {
+  padding: 10px 18px 14px;
+  border-color: rgba(59, 91, 219, 0.55);
 }
 
 /* Oversized Wordmark + Draggable/Hover-Wiggling GIF Stickers */
@@ -1478,12 +1598,11 @@ body.has-trapdoor-open .footer-back-top {
   height: 120vh;
 }
 
-/* --- Shared Egg & About Popup Windows --- */
+/* --- Shared Egg & About Popup Windows (launch from taskbar icon to screen center) --- */
 .egg-window {
   position: fixed;
-  top: 18vh;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
   width: min(340px, 90vw);
   z-index: 820;
   background: var(--surface);
@@ -1491,11 +1610,11 @@ body.has-trapdoor-open .footer-back-top {
   border-radius: 18px;
   box-shadow: 0 6px 0 var(--shadow-ink), 0 24px 50px rgba(0, 0, 0, 0.25);
   overflow: hidden;
+  will-change: transform, opacity;
 }
 
 .egg-window.is-about {
   width: min(440px, 92vw);
-  top: 14vh;
 }
 
 .egg-win-bar {
@@ -1604,6 +1723,7 @@ body.has-trapdoor-open .footer-back-top {
 .about-win-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   padding-top: 0.75rem;
@@ -1611,4 +1731,11 @@ body.has-trapdoor-open .footer-back-top {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-faint);
+}
+
+.about-cv-link {
+  color: var(--mui-primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
