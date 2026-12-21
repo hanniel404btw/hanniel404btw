@@ -1,4 +1,4 @@
-// Global Guard — Disables text selection, asset dragging, context menus, and inspect shortcuts.
+// Global Guard: Disables text selection, asset dragging, context menus, and inspect shortcuts.
 export function initGlobalGuard() {
   document.addEventListener("selectstart", (e) => {
     e.preventDefault();

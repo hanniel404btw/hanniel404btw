@@ -76,7 +76,13 @@ export function initMenuDrawer() {
         <div class="menu-links-col-left">
           <span class="trapdoor-col-label">explore</span>
           <nav class="menu-links-list">
-            ${MENU_ITEMS.map((item, i) => renderLinkItem(item, i)).join("")}
+            ${MENU_ITEMS.slice(0, 2).map((item, i) => renderLinkItem(item, i)).join("")}
+          </nav>
+        </div>
+        <div class="menu-links-col-right">
+          <span class="trapdoor-col-label">sections</span>
+          <nav class="menu-links-list">
+            ${MENU_ITEMS.slice(2, 4).map((item, i) => renderLinkItem(item, i + 2)).join("")}
           </nav>
         </div>
       </div>
@@ -151,21 +157,32 @@ export function initMenuDrawer() {
       toggleMenu(false);
 
       const [path, hash] = href.split("#");
-      if (hash) {
-        const here = location.pathname.split("/").pop() || "index.html";
-        const target = path || here;
-        const samePage = target === here || (target === "index.html" && /(^|\/)index\.html?$/.test(location.pathname)) || (target === "projects.html" && /projects\.html$/.test(location.pathname));
-        if (samePage) {
-          if (window.__hannielScrollToHash) window.__hannielScrollToHash(hash);
-          else {
-            const el = document.getElementById(hash);
-            if (el) el.scrollIntoView({ behavior: "smooth" });
+      const here = location.pathname.split("/").pop() || "index.html";
+      const target = path || here;
+      const samePage =
+        target === here ||
+        (target === "index.html" && (here === "" || /(^|\/)index\.html?$/.test(location.pathname))) ||
+        (target === "projects.html" && /projects\.html$/.test(location.pathname));
+
+      if (samePage) {
+        setTimeout(() => {
+          if (hash) {
+            if (window.__hannielScrollToHash) window.__hannielScrollToHash(hash);
+            else {
+              const el = document.getElementById(hash);
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+          } else if (window.hannielLenis) {
+            window.hannielLenis.scrollTo(0);
+          } else {
+            pageContainer.scrollTo({ top: 0, behavior: "smooth" });
           }
-        } else {
-          try { sessionStorage.setItem("hanniel_scroll_to", hash); } catch (_) {}
-          navigateWithTransition(href);
-        }
+        }, 260);
         return;
+      }
+
+      if (hash) {
+        try { sessionStorage.setItem("hanniel_scroll_to", hash); } catch (_) {}
       }
       navigateWithTransition(href);
     });

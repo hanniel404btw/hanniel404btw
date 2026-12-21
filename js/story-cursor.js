@@ -4,7 +4,7 @@ if (typeof ScrollTrigger !== "undefined") {
 }
 
 export function initStoryCursor(options = {}) {
-  // Avatar guide is desktop-only — never let it stick over text on touch screens
+  // Avatar guide is desktop-only; never let it stick over text on touch screens
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const isSubpage = Boolean(options && options.subpage);
   const scroller = document.getElementById("page-container");
@@ -171,23 +171,37 @@ export function initStoryCursor(options = {}) {
   }
   scheduleRandomDrift();
 
-  function getLiveTargetCoords(stop) {
+  let cachedStopSelector = null;
+  let cachedTargetEl = null;
+  let cachedLiveCoords = { x: window.innerWidth * 0.42, y: window.innerHeight * 0.46 };
+  let lastRectTime = 0;
+
+  function getLiveTargetCoords(stop, now) {
     if (stop && stop.targetSelector) {
-      const targetEl = document.querySelector(stop.targetSelector);
-      if (targetEl) {
-        const rect = targetEl.getBoundingClientRect();
+      if (now - lastRectTime < 180 && cachedStopSelector === stop.targetSelector) {
+        return cachedLiveCoords;
+      }
+      lastRectTime = now;
+      if (cachedStopSelector !== stop.targetSelector || !cachedTargetEl || !cachedTargetEl.isConnected) {
+        cachedStopSelector = stop.targetSelector;
+        cachedTargetEl = document.querySelector(stop.targetSelector);
+      }
+      if (cachedTargetEl) {
+        const rect = cachedTargetEl.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          return {
+          cachedLiveCoords = {
             x: Math.max(28, Math.min(window.innerWidth - (window.innerWidth < 820 ? 96 : 140), rect.left + rect.width * 0.52)),
             y: Math.max(72, Math.min(window.innerHeight - (window.innerWidth < 820 ? 110 : 130), rect.top + rect.height * 0.62)),
           };
+          return cachedLiveCoords;
         }
       }
     }
-    return {
+    cachedLiveCoords = {
       x: window.innerWidth * (stop && stop.xPct ? stop.xPct() : 0.42),
       y: window.innerHeight * (stop && stop.yPct ? stop.yPct : 0.46),
     };
+    return cachedLiveCoords;
   }
 
   function tick(now) {
@@ -197,7 +211,7 @@ export function initStoryCursor(options = {}) {
 
     // Live-track DOM target when a section is active & not mid-flinch
     if (introPlayed && !flinchMode && !menuOpen && activeSectionStop) {
-      const live = getLiveTargetCoords(activeSectionStop);
+      const live = getLiveTargetCoords(activeSectionStop, now);
       state.ax += (live.x - state.ax) * 0.14;
       state.ay += (live.y - state.ay) * 0.14;
     }
@@ -406,59 +420,29 @@ export function initStoryCursor(options = {}) {
   function triggerFlinch() {
     const now = performance.now();
     if (flinchMode || now < flinchCooldown || !introPlayed) return;
-    flinchCooldown = now + 4800;
+    flinchCooldown = now + 4200;
     wakeUp();
 
-    gsap.fromTo(pointer, { rotation: -12 }, { rotation: 0, duration: 0.35, ease: "elastic.out(1, 0.5)" });
+    gsap.fromTo(pointer, { rotation: -10 }, { rotation: 0, duration: 0.32, ease: "elastic.out(1, 0.5)" });
 
-    const canSpeak = now - lastSpokenTime >= 15000;
-
-    if (activeSectionStop && activeSectionStop.trigger !== "#dj-hero") {
-      interruptCount++;
-      if (interruptCount >= 2 && canSpeak) {
-        flinchMode = "scold";
-        const scolds = ["focus", "LOCK IN!!!", "bruh"];
-        say(scolds[Math.floor(Math.random() * scolds.length)], false, true);
-        setTimeout(() => {
-          flinchMode = null;
-          if (activeSectionStop) say(activeSectionStop.text, activeSectionStop.smiley, true);
-        }, 2500);
-        return;
-      }
-    }
-
-    let choice = Math.floor(Math.random() * 4);
-    if (choice === 1 && now < fleeCooldown) choice = 3;
+    // Pure movement reactions only (no collision speech bubbles): follow, move far away, or move slightly away
+    let choice = Math.floor(Math.random() * 3);
+    if (choice === 1 && now < fleeCooldown) choice = 2;
 
     if (choice === 0) {
       flinchMode = "follow";
       state.driftX = 0;
       state.driftY = 0;
-      if (canSpeak) say("hey, wait up!", false, true);
       setTimeout(() => {
         flinchMode = null;
-      }, 3000);
+      }, 2800);
     } else if (choice === 1) {
       flinchMode = "flee";
       fleeCooldown = now + 10000;
       const farX = curX < window.innerWidth * 0.5 ? window.innerWidth * 0.78 : window.innerWidth * 0.16;
       const farY = curY < window.innerHeight * 0.5 ? window.innerHeight * 0.72 : window.innerHeight * 0.22;
       gsap.to(state, { ax: farX, ay: farY, driftX: 0, driftY: 0, duration: 0.55, ease: "power3.out" });
-      if (canSpeak) say("whoa, personal space!", false, true);
       setTimeout(() => {
-        flinchMode = null;
-      }, 2400);
-    } else if (choice === 2) {
-      flinchMode = "wave";
-      setPointerMode("wave");
-      gsap.fromTo(
-        handSvg,
-        { rotation: -24 },
-        { rotation: 26, duration: 0.13, yoyo: true, repeat: 7, ease: "sine.inOut" }
-      );
-      if (canSpeak) say("hi there!", true, true);
-      setTimeout(() => {
-        setPointerMode(activeSectionStop ? activeSectionStop.pointer || "arrow" : "arrow");
         flinchMode = null;
       }, 2200);
     } else {
@@ -594,8 +578,8 @@ export function initStoryCursor(options = {}) {
   const TOUR_STOPS = [
     {
       trigger: "#hero-track",
-      start: "top 35%",
-      end: "bottom 35%",
+      start: "top top",
+      end: "18% top",
       xPct: () => (window.innerWidth < 720 ? 0.28 : 0.42),
       yPct: 0.48,
       scale: () => (window.innerWidth < 720 ? 1.0 : 1.18),
@@ -605,32 +589,53 @@ export function initStoryCursor(options = {}) {
       smiley: false,
     },
     {
+      trigger: "#hero-track",
+      start: "23% top",
+      end: "41% top",
+      targetSelector: "#intro1-avatar-pill",
+      scale: () => 0.95,
+      idle: 0.25,
+      pointer: "point",
+      text: "that's me, keep scrolling!",
+      smiley: true,
+    },
+    {
+      trigger: "#hero-track",
+      start: "46% top",
+      end: "70% top",
+      targetSelector: "#ch1-action-pill",
+      scale: () => 0.95,
+      idle: 0.25,
+      pointer: "point",
+      text: "psst, hover create or click boring",
+      smiley: false,
+    },
+    {
       trigger: "#sec-ch2",
-      start: "top 35%",
-      end: "bottom 35%",
-      targetSelector: "#aiShip .ap-steps",
+      start: "top 40%",
+      end: "bottom 40%",
+      targetSelector: "#steps",
       scale: () => 0.95,
       idle: 0.22,
       pointer: "point",
-      text: "step through the workflow, hold to ship at the end!",
+      text: "scroll or click a step to see how I work",
       smiley: false,
     },
     {
       trigger: "#sec-skills",
-      start: "top 35%",
-      end: "bottom 35%",
-      xPct: () => (window.innerWidth < 820 ? 0.82 : 0.86),
-      yPct: 0.24,
+      start: "top 40%",
+      end: "bottom 40%",
+      targetSelector: "#wlBrain",
       scale: () => 0.95,
       idle: 0.22,
       pointer: "point",
-      text: "react native prototypes & tools I build with",
+      text: "click any named pill around the brain",
       smiley: false,
     },
     {
       trigger: "#sec-ai",
-      start: "top 35%",
-      end: "bottom 35%",
+      start: "top 40%",
+      end: "bottom 40%",
       targetSelector: "#aiThoughtful",
       scale: () => 0.95,
       idle: 0.22,

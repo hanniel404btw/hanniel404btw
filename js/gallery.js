@@ -48,9 +48,30 @@ export function initInfiniteGallery() {
     return window.innerWidth <= STACK_BREAKPOINT;
   }
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const activeToolFilter = (urlParams.get("tool") || "").trim().toLowerCase();
+  const matchedProjects = activeToolFilter
+    ? PROJECTS_DATA.filter((p) =>
+        [...(p.tools || []), ...(p.tags || [])].some((t) => t.toLowerCase().includes(activeToolFilter))
+      )
+    : PROJECTS_DATA;
+  const ACTIVE_PROJECTS = matchedProjects.length ? matchedProjects : PROJECTS_DATA;
+
+  if (activeToolFilter) {
+    const hud = document.querySelector(".gallery-hud");
+    if (hud) {
+      hud.style.pointerEvents = "auto";
+      const badge = document.createElement("a");
+      badge.href = "projects.html";
+      badge.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--mui-primary);color:#fff;font-weight:700;text-decoration:none;";
+      badge.innerHTML = `<span>filter: ${activeToolFilter}</span><span aria-hidden="true">✕</span>`;
+      hud.prepend(badge);
+    }
+  }
+
   function getProjectForCell(gx, gy) {
-    const idx = (((gx * 3 + gy * 7) % PROJECTS_DATA.length) + PROJECTS_DATA.length) % PROJECTS_DATA.length;
-    return PROJECTS_DATA[idx];
+    const idx = (((gx * 3 + gy * 7) % ACTIVE_PROJECTS.length) + ACTIVE_PROJECTS.length) % ACTIVE_PROJECTS.length;
+    return ACTIVE_PROJECTS[idx];
   }
 
   function clearCanvas() {

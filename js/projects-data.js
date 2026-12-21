@@ -13,7 +13,7 @@ export const PROJECTS_DATA = [
     date: "2026",
     tags: ["client work", "zero-build", "svg wobble", "line boil", "3d brand hub"],
     summary:
-      "Client work for @TheChubbitz — a tactile sketchbook website for a 3D animated series where brands sponsor custom characters living in a virtual world. Original concept, characters & brand by the client; I designed and built the site.",
+      "Client work for @TheChubbitz: a tactile sketchbook website for a 3D animated series where brands sponsor custom characters living in a virtual world. Original concept, characters & brand by the client; I designed and built the site.",
     howMade:
       "My role: design + build. Built as a zero-build static multi-page site using inline SVG feTurbulence displacement filters on ::before pseudo-elements so card borders wobble while text stays razor sharp, paired with 7 fps stepped CSS line boil.",
     tools: ["HTML5 & CSS3", "Vanilla JS", "SVG feTurbulence", "GSAP Springs"],

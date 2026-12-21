@@ -40,9 +40,23 @@ export function initOdometerLoader() {
     return;
   }
 
-  // Lock scrolling while the odometer sequence plays
+  // Lock scrolling (including Lenis + wheel/touch) while the odometer sequence plays
   document.body.classList.add("is-loading");
+  if (window.hannielLenis) window.hannielLenis.stop();
   if (pageContainer) pageContainer.scrollTop = 0;
+
+  let isLoadingLocked = true;
+  const blockDuringLoad = (e) => {
+    if (!isLoadingLocked) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener("wheel", blockDuringLoad, { passive: false, capture: true });
+  window.addEventListener("touchmove", blockDuringLoad, { passive: false, capture: true });
+  if (pageContainer) {
+    pageContainer.addEventListener("wheel", blockDuringLoad, { passive: false, capture: true });
+    pageContainer.addEventListener("touchmove", blockDuringLoad, { passive: false, capture: true });
+  }
 
   const slots = document.querySelectorAll(".odometer-wrapper .digit-slot");
 
@@ -75,14 +89,20 @@ export function initOdometerLoader() {
   const rand90to100 = Math.floor(Math.random() * 8) + 91;
 
   gsap.set(strips, { yPercent: 0 });
+  const isMobileLoader = window.innerWidth <= 720;
+  if (isMobileLoader) {
+    gsap.set(revealRow, { scale: 1.85, transformOrigin: "center center" });
+  }
 
   const tl = gsap.timeline();
 
-  // Click anywhere to skip the whole sequence
+  // Click anywhere to skip the odometer or enter the hero once ready
   const skip = () => {
-    if (tl.progress() >= 1) return;
-    try { sessionStorage.setItem("hanniel404btw_skip_loader", "1"); } catch (_) {}
-    tl.progress(1);
+    if (tl.progress() < 1) {
+      tl.progress(1);
+      return;
+    }
+    forceFadeOutLoader();
   };
   loader.style.pointerEvents = "auto";
   loader.addEventListener("click", skip);
@@ -108,19 +128,20 @@ export function initOdometerLoader() {
     if (statusText) statusText.textContent = "well, this is awkward";
   });
 
-  // Brand reveal starts as the 404 lands — cream stage + lockup overlap the final count
+  // Brand reveal starts as the 404 lands; cream stage + lockup overlap the final count
   slideTo(tl, 404, 0.38, "hop", 0.045, "+=0.32");
   tl.to(creamStage, { y: "0%", duration: 0.62, ease: "hop" }, "<0.05")
     .to(
       revealRow,
       {
+        scale: 1,
         color: () => getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111111",
-        duration: 0.5,
-        ease: "power2.out",
+        duration: 0.58,
+        ease: "hop",
       },
-      "<0.2"
+      "<0.16"
     )
-    .to(odometerWrap, { x: 10, color: "var(--mui-primary)", duration: 0.7, ease: "hop" }, "<0.12")
+    .to(odometerWrap, { x: 2, color: "var(--mui-primary)", duration: 0.7, ease: "hop" }, "<0.12")
     .to(hannielClip, { width: "auto", opacity: 1, duration: 0.6, ease: "hop" }, "<")
     .to(brandHanniel, { y: "0%", duration: 0.65, ease: "hop" }, "<0.05")
     .to(brandBtw, { width: "auto", opacity: 1, x: 0, duration: 0.6, ease: "back.out(1.4)" }, "<0.1")
@@ -130,8 +151,16 @@ export function initOdometerLoader() {
       "<0.12"
     )
     .call(() => {
-      if (statusText) statusText.textContent = "scroll to enter ↓ (or click to skip)";
-      if (pageContainer) pageContainer.scrollTop = 0;
+      const isPc = window.innerWidth > 820 && window.matchMedia("(any-pointer: fine)").matches;
+      if (statusText) statusText.textContent = isPc ? "scroll to continue" : "tap to continue";
+      isLoadingLocked = false;
+      window.removeEventListener("wheel", blockDuringLoad, { capture: true });
+      window.removeEventListener("touchmove", blockDuringLoad, { capture: true });
+      if (pageContainer) {
+        pageContainer.removeEventListener("wheel", blockDuringLoad, { capture: true });
+        pageContainer.removeEventListener("touchmove", blockDuringLoad, { capture: true });
+        pageContainer.scrollTop = 0;
+      }
       document.body.classList.remove("is-loading");
       initLoaderScrollTransition();
     });
@@ -141,7 +170,20 @@ export function initOdometerLoader() {
   function forceFadeOutLoader() {
     if (heroTriggered) return;
     heroTriggered = true;
-    if (pageContainer) pageContainer.scrollTop = 0;
+    isLoadingLocked = false;
+    window.removeEventListener("wheel", blockDuringLoad, { capture: true });
+    window.removeEventListener("touchmove", blockDuringLoad, { capture: true });
+    if (pageContainer) {
+      pageContainer.removeEventListener("wheel", blockDuringLoad, { capture: true });
+      pageContainer.removeEventListener("touchmove", blockDuringLoad, { capture: true });
+    }
+    document.body.classList.remove("is-loading");
+    if (window.hannielLenis) {
+      window.hannielLenis.scrollTo(0, { immediate: true });
+      window.hannielLenis.start();
+    } else if (pageContainer) {
+      pageContainer.scrollTop = 0;
+    }
     loader.style.pointerEvents = "none";
     gsap.to([".loader-top", creamStage, revealRow], {
       opacity: 0,
@@ -165,13 +207,49 @@ export function initOdometerLoader() {
   function initLoaderScrollTransition() {
     if (!pageContainer) return;
 
+    let touchStartY = 0;
+
+    const cleanup = () => {
+      pageContainer.removeEventListener("scroll", onAnyScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKeyScroll);
+    };
+
+    const triggerEnter = () => {
+      cleanup();
+      forceFadeOutLoader();
+    };
+
     const onAnyScroll = () => {
-      if (pageContainer.scrollTop > 36) {
-        forceFadeOutLoader();
-        pageContainer.removeEventListener("scroll", onAnyScroll);
+      if (pageContainer.scrollTop > 18) triggerEnter();
+    };
+
+    const onWheel = (e) => {
+      if (e.deltaY > 4) triggerEnter();
+    };
+
+    const onTouchStart = (e) => {
+      if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      if (touchStartY - e.touches[0].clientY > 14) triggerEnter();
+    };
+
+    const onKeyScroll = (e) => {
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+        triggerEnter();
       }
     };
+
     pageContainer.addEventListener("scroll", onAnyScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("keydown", onKeyScroll);
 
     ScrollTrigger.create({
       trigger: "#hero-track",
@@ -179,11 +257,11 @@ export function initOdometerLoader() {
       start: "top top",
       end: "bottom bottom",
       onUpdate: (self) => {
-        if (!heroTriggered && self.progress >= 0.15) {
-          forceFadeOutLoader();
+        if (!heroTriggered && self.progress >= 0.08) {
+          triggerEnter();
         }
       },
-      onLeave: forceFadeOutLoader,
+      onLeave: triggerEnter,
     });
   }
 }

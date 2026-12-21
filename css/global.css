@@ -425,12 +425,20 @@ body {
 
 .trapdoor-grid {
   width: 100%;
-  max-width: 720px;
+  max-width: 1120px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 5vw, 5rem);
   align-items: start;
+}
+
+.menu-links-col-right {
+  text-align: right;
+}
+
+.menu-links-col-right .menu-link-item {
+  flex-direction: row-reverse;
 }
 
 .trapdoor-contact-row {
@@ -469,6 +477,12 @@ body {
   .trapdoor-grid {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+  .menu-links-col-right {
+    text-align: left;
+  }
+  .menu-links-col-right .menu-link-item {
+    flex-direction: row;
   }
   .menu-links-list {
     gap: 0;
@@ -795,57 +809,7 @@ body.has-trapdoor-open .app-taskbar {
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.tb-app-btn:hover .tb-start-btn,
-.tb-app-btn,
-.tb-theme-btn {
-  position: relative;
-}
-
-.tb-tooltip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 12px);
-  transform: translateX(-50%) translateY(6px) scale(0.92);
-  padding: 5px 11px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--border-ink);
-  box-shadow: 0 3px 0 var(--shadow-ink);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  z-index: 400;
-}
-
-.tb-tooltip::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 9px;
-  height: 9px;
-  background: var(--surface);
-  border-right: 1.5px solid var(--border-ink);
-  border-bottom: 1.5px solid var(--border-ink);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.tb-start-btn:hover .tb-tooltip,
-.tb-app-btn:hover .tb-tooltip,
-.tb-theme-btn:hover .tb-tooltip,
-.tb-start-btn:focus-visible .tb-tooltip,
-.tb-app-btn:focus-visible .tb-tooltip,
-.tb-theme-btn:focus-visible .tb-tooltip {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-}
-
-.tb-app-img {
+.tb-app-btn:hover .tb-app-img {
   transform: scale(1.12) translateY(-2px);
 }
 
@@ -993,7 +957,7 @@ body.has-trapdoor-open .app-taskbar {
   height: 7px;
   border-radius: 50%;
   pointer-events: none;
-  z-index: 950;
+  z-index: 960;
 }
 
 /* Oversized Wordmark + Draggable/Hover-Wiggling GIF Stickers */
@@ -1090,7 +1054,8 @@ body.has-trapdoor-open .app-taskbar {
     text-align: center;
   }
   .footer-back-top {
-    left: 12px;
+    right: 12px;
+    left: auto;
     bottom: 14px;
     padding: 0.48rem 0.85rem;
     font-size: 0.78rem;
@@ -1141,9 +1106,10 @@ body.has-trapdoor-open .app-taskbar {
 
 .footer-back-top {
   position: fixed;
-  left: 22px;
+  right: 22px;
+  left: auto;
   bottom: 22px;
-  z-index: 950;
+  z-index: 390;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1382,12 +1348,12 @@ body.has-trapdoor-open .footer-back-top {
   top: 0;
   left: 0;
   pointer-events: none;
-  z-index: 900;
+  z-index: 980;
   display: none;
   will-change: transform;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor a,
   body.has-custom-cursor button {
@@ -1519,7 +1485,7 @@ body.has-trapdoor-open .footer-back-top {
   left: 50%;
   transform: translateX(-50%);
   width: min(340px, 90vw);
-  z-index: 920;
+  z-index: 820;
   background: var(--surface);
   border: 2px solid var(--border-ink);
   border-radius: 18px;

@@ -1,7 +1,10 @@
 // Real Mouse Custom Cursor: Theme-Aware Cobalt Sticker Pointer + Trailing "you" Pill (Module D)
 // Automatically hidden on mobile screens (<=820px) and when mouse leaves the viewport.
 export function initCustomCursor() {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const hasFinePointer =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+    window.matchMedia("(any-pointer: fine)").matches;
+  if (!hasFinePointer) return;
 
   let arrow = document.getElementById("user-cursor-arrow");
   let pill = document.getElementById("user-cursor-pill");
@@ -82,7 +85,10 @@ export function initCustomCursor() {
   }
 
   function isDesktop() {
-    return window.innerWidth > 820 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    return window.innerWidth > 820 && (
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      window.matchMedia("(any-pointer: fine)").matches
+    );
   }
 
   function setVisible(show) {
@@ -92,6 +98,7 @@ export function initCustomCursor() {
     document.body.classList.toggle("has-custom-cursor", isDesktop());
   }
 
+  gsap.set([arrow, pill], { x: -100, y: -100 });
   setVisible(false);
 
   const xArrow = gsap.quickTo(arrow, "x", { duration: 0.16, ease: "power3.out" });
@@ -120,7 +127,11 @@ export function initCustomCursor() {
     });
   }
 
-  window.addEventListener("mousemove", (e) => {
+  function handlePointerMove(e) {
+    if (e.pointerType && e.pointerType !== "mouse") {
+      setVisible(false);
+      return;
+    }
     if (!isDesktop()) {
       setVisible(false);
       return;
@@ -140,7 +151,10 @@ export function initCustomCursor() {
     settleTimer = setTimeout(() => {
       if (!isWaving) rotArrow(0);
     }, 90);
-  });
+  }
+
+  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+  window.addEventListener("mousemove", handlePointerMove, { passive: true });
 
   document.addEventListener("mouseleave", () => setVisible(false));
   window.addEventListener("blur", () => setVisible(false));
@@ -150,7 +164,7 @@ export function initCustomCursor() {
 
   document.addEventListener("mouseover", (e) => {
     if (isWaving || isGrabbing) return;
-    gsap.killTweensOf(arrow);
+    gsap.killTweensOf(arrow, "scale");
     const grabbable = e.target.closest(".nav-pill, .egg-win-bar, .footer-sticker, .loader-sticker");
     const clickable = e.target.closest("a, button, [role='button'], .ch1-pill, .ap-steps span, .egg-trigger, .gallery-cell");
     const textable = e.target.closest("input, textarea, p, h1, h2, h3");

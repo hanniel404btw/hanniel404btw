@@ -99,25 +99,25 @@ export function initFooter() {
   const backTopBtn = document.getElementById("footer-back-top");
   if (backTopBtn) {
     const scroller = document.getElementById("page-container");
-    const heroTrack = document.getElementById("hero-track");
 
     const updateBackTopVisibility = () => {
-      let show = false;
-      if (heroTrack) {
-        const rect = heroTrack.getBoundingClientRect();
-        show = rect.bottom <= window.innerHeight * 0.45;
-      } else {
-        const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
-        show = scrollTop > 240;
-      }
-      backTopBtn.classList.toggle("is-visible", show);
+      const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
+      const threshold = window.innerHeight * 0.35;
+      backTopBtn.classList.toggle("is-visible", scrollTop > threshold);
     };
 
-    const target = scroller || window;
-    target.addEventListener("scroll", updateBackTopVisibility, { passive: true });
-    if (window.hannielLenis && typeof window.hannielLenis.on === "function") {
-      window.hannielLenis.on("scroll", updateBackTopVisibility);
-    }
+    if (scroller) scroller.addEventListener("scroll", updateBackTopVisibility, { passive: true });
+    window.addEventListener("scroll", updateBackTopVisibility, { passive: true });
+    window.addEventListener("resize", updateBackTopVisibility, { passive: true });
+
+    // Hook into Lenis even if Lenis initializes right after initFooter()
+    const attachLenis = () => {
+      if (window.hannielLenis && typeof window.hannielLenis.on === "function") {
+        window.hannielLenis.on("scroll", updateBackTopVisibility);
+      }
+    };
+    attachLenis();
+    setTimeout(attachLenis, 120);
     updateBackTopVisibility();
 
     backTopBtn.addEventListener("click", () => {

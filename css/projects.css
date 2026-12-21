@@ -91,6 +91,13 @@ body.projects-page {
   .gallery-hud {
     display: none;
   }
+  .gallery-hud:has(a) {
+    display: inline-flex;
+    top: 4.2rem;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
 }
 
 /* Mobile / tablet: Khang-style vertical sticker stack */
