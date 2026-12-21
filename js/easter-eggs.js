@@ -206,24 +206,46 @@ export function initEasterEggs() {
               </svg>
             </div>
             <div>
-              <span class="about-win-badge">digital creator · ghana</span>
+              <span class="about-win-badge">digital creator · accra, ghana</span>
               <h3>Hey, I'm Hanniel.</h3>
-              <p class="about-win-sub">UI/UX, web craft, graphic design &amp; playful motion.</p>
+              <p class="about-win-sub">UI/UX, creative frontend, brand graphics &amp; tactile motion.</p>
             </div>
           </div>
-          <p class="about-win-copy">
-            I build tactile, story-driven interfaces that mix clean structure with expressive motion, custom SVG craft, and personality. Recently shipped @TheChubbitz while experimenting with interactive systems.
-          </p>
-          <div class="about-win-tags">
-            <span>GSAP &amp; Motion</span>
-            <span>UI / Graphic Design</span>
-            <span>React Native</span>
-            <span>SVG Craft</span>
-            <span>Storytelling</span>
+
+          <div class="about-win-grid">
+            <div class="about-win-panel">
+              <h4>The short version</h4>
+              <p class="about-win-copy">
+                I build playful, story-driven websites and interfaces that feel alive the second you scroll. I love pairing clean layout systems with expressive GSAP choreography, custom SVG craft, and a little bit of chaos.
+              </p>
+              <p class="about-win-copy">
+                Recently shipped @TheChubbitz while exploring interactive tools, mobile builds in React Native, and real-time AI-assisted workflows where human taste always stays in charge.
+              </p>
+            </div>
+            <div class="about-win-panel">
+              <h4>Quick snapshot</h4>
+              <div class="about-win-stats">
+                <div class="about-stat"><b>4+ yrs</b><span>Design &amp; UI</span></div>
+                <div class="about-stat"><b>60 fps</b><span>Motion obsessed</span></div>
+                <div class="about-stat"><b>GMT+0</b><span>Accra, Ghana</span></div>
+                <div class="about-stat"><b>404</b><span>Zero templates</span></div>
+              </div>
+              <div class="about-win-tags" style="margin-top:0.25rem;">
+                <span>Figma</span>
+                <span>GSAP</span>
+                <span>Canva</span>
+                <span>Firebase</span>
+                <span>Notion</span>
+                <span>React Native</span>
+                <span>Antigravity</span>
+                <span>Blender</span>
+              </div>
+            </div>
           </div>
+
           <div class="about-win-foot">
             <a href="${assetPath("assets/Hanniel-CV.pdf")}" download="Hanniel-CV.pdf" class="about-cv-link">Download CV ↓</a>
-            <span>github.com/hanniel404btw</span>
+            <span>hanniel404btw@gmail.com · github.com/hanniel404btw</span>
           </div>
         </div>
       `;

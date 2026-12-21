@@ -4,6 +4,7 @@ import { initHeroFluidGradient } from "./hero-fluid.js";
 import { initManyHats } from "./many-hats.js";
 import { initToolsWorkStage } from "./tools-work.js";
 import { initFooter } from "./footer.js";
+import { initFooterSwarm } from "./footer-swarm.js";
 import { assetPath } from "./paths.js";
 
 export function mountHomeView(options = {}) {
@@ -68,6 +69,7 @@ export function mountHomeView(options = {}) {
   cleanups.push(initManyHats());
   cleanups.push(initToolsWorkStage());
   cleanups.push(initFooter());
+  cleanups.push(initFooterSwarm());
 
   // 1. Hero Screen Card -> Fullscreen Expansion -> Centered Intro 1 -> Centered Intro 2 (zero scroll-up)
   (function initHeroAndCenteredIntros() {
@@ -182,8 +184,31 @@ export function mountHomeView(options = {}) {
               { width: 0, opacity: 0 },
               { width: "1.65em", opacity: 1, duration: 0.5, stagger: 0.08, ease: "back.out(1.5)" }
             );
+            // Trigger "creative coder" live selection + animated gradient edit sequence
+            window.dispatchEvent(new CustomEvent("hanniel:edit-creative-coder", { detail: { active: true } }));
+            if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+              const ccText = document.getElementById("intro1-creative-coder");
+              const ccBox = document.getElementById("intro1-cc-box");
+              const ccBadge = document.getElementById("intro1-cc-badge");
+              if (ccText && ccBox) {
+                setTimeout(() => {
+                  gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.8)" });
+                  if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.24, delay: 0.06 });
+                  setTimeout(() => ccText.classList.add("is-gradient"), 260);
+                }, 420);
+              }
+            }
           } else if (p < 0.24) {
             part1Swept = false;
+            window.dispatchEvent(new CustomEvent("hanniel:edit-creative-coder", { detail: { active: false } }));
+            if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+              const ccText = document.getElementById("intro1-creative-coder");
+              const ccBox = document.getElementById("intro1-cc-box");
+              const ccBadge = document.getElementById("intro1-cc-badge");
+              if (ccText) ccText.classList.remove("is-gradient");
+              if (ccBox) gsap.set(ccBox, { opacity: 0, scale: 0.92 });
+              if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
+            }
           }
 
           if (p >= 0.62 && !part2Swept) {

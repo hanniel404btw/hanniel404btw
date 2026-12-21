@@ -419,77 +419,7 @@ body.is-hero-intro-locking .page-container {
   border-color: #7950f2;
 }
 
-.canva-agent {
-  position: absolute;
-  z-index: 6;
-  display: inline-flex;
-  align-items: flex-start;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.canva-agent svg {
-  width: 16px;
-  height: 18px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.2));
-}
-
-.canva-agent b {
-  margin: 12px 0 0 -2px;
-  padding: 2px 8px;
-  border-radius: 999px 999px 999px 4px;
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #ffffff;
-  white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
-}
-
-.canva-agent.ag-1 {
-  right: -28px;
-  top: -18px;
-  animation: canvaAgentDriftA 6.4s ease-in-out infinite;
-}
-
-.canva-agent.ag-1 svg {
-  fill: #ef2583;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-}
-
-.canva-agent.ag-1 b {
-  background: #ef2583;
-}
-
-.canva-agent.ag-2 {
-  left: -24px;
-  bottom: -24px;
-  animation: canvaAgentDriftB 7.2s ease-in-out infinite;
-}
-
-.canva-agent.ag-2 svg {
-  fill: #12b886;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-}
-
-.canva-agent.ag-2 b {
-  background: #12b886;
-}
-
-@keyframes canvaAgentDriftA {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  45% { transform: translate3d(-14px, 8px, 0); }
-  75% { transform: translate3d(6px, -5px, 0); }
-}
-
-@keyframes canvaAgentDriftB {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(16px, -7px, 0); }
-}
+/* Remove subagent cursor styles — Hanniel's own cursor handles live edits */
 
 /* Handwritten + Loop-di-loop SVG Arrow Annotations */
 .hand-loop-note {
@@ -691,6 +621,70 @@ body.is-hero-intro-locking .page-container {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Intro Part 1 "creative coder" live-selection + animated gradient transition */
+.intro1-cc-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.12em;
+  margin: 0 0.02em;
+  vertical-align: baseline;
+}
+
+.intro1-cc-box {
+  position: absolute;
+  inset: -0.04em -0.06em;
+  border: 2px solid #7950f2;
+  border-radius: 5px;
+  background: rgba(121, 80, 242, 0.06);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: center center;
+}
+
+.intro1-cc-box .cs-c {
+  width: 7px;
+  height: 7px;
+  border-color: #7950f2;
+}
+
+.intro1-cc-badge {
+  position: absolute;
+  left: -2px;
+  top: -22px;
+  padding: 2px 7px;
+  border-radius: 4px 4px 4px 0;
+  background: #7950f2;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  box-shadow: 0 4px 10px rgba(121, 80, 242, 0.25);
+}
+
+.intro1-creative-coder {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--ink);
+  transition: color 0.35s ease;
+}
+
+.intro1-creative-coder.is-gradient {
+  font-weight: 800;
+  background: linear-gradient(90deg, #3b5bdb, #7950f2, #e64980, #12b886, #3b5bdb);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: gradTextShift 5s linear infinite;
 }
 
 .intro1-grad-text {
@@ -3956,13 +3950,15 @@ body.is-hero-intro-locking .page-container {
   .wl-b.is-oval b {
     font-size: 13px;
   }
-  /* Balanced mobile orbit around the brain card without overlap */
-  .wl-stage > button.wl-b.is-oval:nth-of-type(1) { left: 4% !important; right: auto !important; top: 4% !important; }
-  .wl-stage > button.wl-b.is-oval:nth-of-type(2) { right: 4% !important; left: auto !important; top: 5% !important; }
-  .wl-stage > button.wl-b.is-oval:nth-of-type(3) { left: 31% !important; right: auto !important; top: 15% !important; }
-  .wl-stage > button.wl-b.is-oval:nth-of-type(4) { left: 4% !important; right: auto !important; top: 76% !important; }
-  .wl-stage > button.wl-b.is-oval:nth-of-type(5) { right: 4% !important; left: auto !important; top: 77% !important; }
-  .wl-stage > button.wl-b.is-oval:nth-of-type(6) { left: 30% !important; right: auto !important; top: 88% !important; }
+  /* Balanced mobile orbit around the brain card for all 8 oval pills */
+  .wl-stage > button.wl-b.is-oval:nth-of-type(1) { left: 4% !important; right: auto !important; top: 3% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(2) { right: 4% !important; left: auto !important; top: 4% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(3) { left: 4% !important; right: auto !important; top: 14% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(4) { right: 4% !important; left: auto !important; top: 14% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(5) { left: 4% !important; right: auto !important; top: 75% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(6) { right: 4% !important; left: auto !important; top: 75% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(7) { left: 8% !important; right: auto !important; top: 87% !important; }
+  .wl-stage > button.wl-b.is-oval:nth-of-type(8) { right: 8% !important; left: auto !important; top: 87% !important; }
 
   .wl-b.is-circle {
     width: 38px;

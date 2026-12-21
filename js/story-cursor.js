@@ -737,6 +737,80 @@ export function initStoryCursor(options = {}) {
     }
   };
 
+  // Live "creative coder" edit choreography using Hanniel's own cursor (no subagents!)
+  let ccEditTimer = null;
+  function runCreativeCoderEdit(active) {
+    const ccText = document.getElementById("intro1-creative-coder");
+    const ccBox = document.getElementById("intro1-cc-box");
+    const ccBadge = document.getElementById("intro1-cc-badge");
+    if (!ccText || !ccBox) return;
+
+    clearTimeout(ccEditTimer);
+
+    if (!active) {
+      ccText.classList.remove("is-gradient");
+      gsap.set(ccBox, { opacity: 0, scale: 0.92 });
+      if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
+      return;
+    }
+
+    // Start as plain normal text with no box
+    ccText.classList.remove("is-gradient");
+    gsap.set(ccBox, { opacity: 0, scale: 0.92 });
+    if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
+
+    // Wait a beat for intro1 to fade into center, then glide Hanniel's cursor onto "creative coder"
+    ccEditTimer = setTimeout(() => {
+      if (!ccText.isConnected) return;
+      const r = ccText.getBoundingClientRect();
+      if (r.width === 0) return;
+
+      const targetX = r.left + r.width * 0.58;
+      const targetY = r.top + r.height * 0.56;
+
+      // Override activeSectionStop temporarily so our cursor goes right to "creative coder"
+      const prevStop = activeSectionStop;
+      activeSectionStop = null;
+      setPointerMode("arrow");
+
+      gsap.to(state, {
+        ax: targetX,
+        ay: targetY,
+        driftX: 0,
+        driftY: 0,
+        scale: 0.95,
+        idleAmp: 0,
+        duration: 0.48,
+        ease: "power3.out",
+        onComplete: () => {
+          // Click press!
+          gsap.timeline()
+            .to(state, { scale: 0.78, duration: 0.08, ease: "power2.out" })
+            .to(state, { scale: 0.95, duration: 0.14, ease: "back.out(2)" });
+
+          // Reveal selection box + badge
+          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.8)" });
+          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.24, delay: 0.06, ease: "power2.out" });
+
+          // Transform text into animated gradient
+          setTimeout(() => {
+            ccText.classList.add("is-gradient");
+            gsap.fromTo(ccText, { scale: 0.96 }, { scale: 1, duration: 0.28, ease: "back.out(2)" });
+            // Release back to normal stop tracking after showing it off
+            setTimeout(() => {
+              activeSectionStop = prevStop;
+              state.idleAmp = 0.28;
+            }, 900);
+          }, 260);
+        },
+      });
+    }, 650);
+  }
+
+  window.addEventListener("hanniel:edit-creative-coder", (e) => {
+    runCreativeCoderEdit(Boolean(e.detail && e.detail.active));
+  });
+
   window.addEventListener("hanniel:ch1-state", (e) => {
     if (!e.detail || !introPlayed || menuOpen || isNapping) return;
     const count = e.detail.positiveCount || 0;

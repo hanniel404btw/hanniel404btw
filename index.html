@@ -123,7 +123,7 @@
             <div class="hero-fluid-canvas" id="hero-fluid-canvas" aria-hidden="true"></div>
             <div class="glyphs" id="hero-glyphs" aria-hidden="true"></div>
 
-            <!-- quentinbrivet.fr-inspired Live Canva/Figma Selection Frame + Ambient Co-Creator Agent Cursors -->
+            <!-- Live Canva/Figma Component Frame (no subagent cursors — your cursor runs the show) -->
             <div class="hero-portfolio-head" id="hero-portfolio-head">
               <h1 class="hero-portfolio-word" aria-label="Portfolio 2026">
                 <span class="canva-sel-box is-hero-sel">
@@ -133,16 +133,6 @@
                   <i class="cs-c bl" aria-hidden="true"></i>
                   <i class="cs-c br" aria-hidden="true"></i>
                   <span class="hero-pf-text">Portfolio</span>
-
-                  <!-- Ambient Live Agent Cursors (GPU-only drift) -->
-                  <span class="canva-agent ag-1" aria-hidden="true">
-                    <svg viewBox="0 0 18 20"><path d="M2 2l13 6.5-5.8 2.1L6.7 16.8z"/></svg>
-                    <b>agent · layout</b>
-                  </span>
-                  <span class="canva-agent ag-2" aria-hidden="true">
-                    <svg viewBox="0 0 18 20"><path d="M2 2l13 6.5-5.8 2.1L6.7 16.8z"/></svg>
-                    <b>agent · motion</b>
-                  </span>
                 </span>
                 <span class="hero-pf-year">2026</span>
               </h1>
@@ -200,12 +190,15 @@
                     <span class="ln lit">
                       <span class="intro-sweep-txt">a Ghana-based</span>
                       <span class="intro1-oval-accent oa-1" aria-hidden="true"></span>
-                      <span class="canva-sel-box is-inline-sel">
-                        <i class="cs-c tl" aria-hidden="true"></i>
-                        <i class="cs-c tr" aria-hidden="true"></i>
-                        <i class="cs-c bl" aria-hidden="true"></i>
-                        <i class="cs-c br" aria-hidden="true"></i>
-                        <span class="intro1-grad-text">creative coder</span>
+                      <span class="intro1-cc-wrap" id="intro1-cc-wrap">
+                        <span class="intro1-cc-box" id="intro1-cc-box" aria-hidden="true">
+                          <span class="intro1-cc-badge" id="intro1-cc-badge">Fill · Linear Gradient</span>
+                          <i class="cs-c tl"></i>
+                          <i class="cs-c tr"></i>
+                          <i class="cs-c bl"></i>
+                          <i class="cs-c br"></i>
+                        </span>
+                        <span class="intro1-creative-coder" id="intro1-creative-coder">creative coder</span>
                       </span><span class="intro-sweep-txt">.</span>
                     </span>
                     <span class="ln lit">
@@ -493,19 +486,24 @@
               </a>
             </div>
 
-            <div class="footer-wordmark-stage">
-              <img src="assets/Waving Hand Dark Skin Tone.gif" class="footer-sticker fs-1" alt="" aria-hidden="true" />
-              <div class="canva-sel-box is-footer-sel">
+            <div class="footer-wordmark-stage" id="footer-wordmark-stage">
+              <img src="assets/Waving Hand Dark Skin Tone.gif" class="footer-sticker fs-1" id="footer-sticker-1" alt="" aria-hidden="true" />
+              <div class="canva-sel-box is-footer-sel" id="footer-wordmark-frame">
                 <span class="canva-sel-tag" aria-hidden="true">Frame 404 · hanniel404btw</span>
                 <i class="cs-c tl" aria-hidden="true"></i>
                 <i class="cs-c tr" aria-hidden="true"></i>
                 <i class="cs-c bl" aria-hidden="true"></i>
                 <i class="cs-c br" aria-hidden="true"></i>
-                <div class="footer-wordmark"><span class="brand-3d">hanniel<em>404</em></span><span class="brand-btw">btw</span></div>
+                <div class="footer-wordmark" id="footer-wordmark">
+                  <span class="fw-main-group" id="fw-main-group"><span class="fw-hanniel" id="fw-hanniel">hanniel</span><em class="fw-404" id="fw-404">404</em></span><span class="brand-btw fw-btw" id="fw-btw">btw</span>
+                </div>
               </div>
-              <img src="assets/Call Me Hand Dark Skin Tone.gif" class="footer-sticker fs-2" alt="" aria-hidden="true" />
-              <img src="assets/Smiling Face with Sunglasses.gif" class="footer-sticker fs-3" alt="" aria-hidden="true" />
+              <img src="assets/Call Me Hand Dark Skin Tone.gif" class="footer-sticker fs-2" id="footer-sticker-2" alt="" aria-hidden="true" />
+              <img src="assets/Smiling Face with Sunglasses.gif" class="footer-sticker fs-3" id="footer-sticker-3" alt="" aria-hidden="true" />
             </div>
+            <button type="button" class="footer-replay-btn" id="footer-replay-swarm" aria-label="Replay live footer edit animation">
+              <span>↻ replay live edit</span>
+            </button>
 
             <div class="footer-icon-links">
               <a href="https://instagram.com/hanniel404btw" target="_blank" rel="noopener">
