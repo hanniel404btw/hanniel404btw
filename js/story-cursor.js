@@ -780,31 +780,31 @@ export function initStoryCursor(options = {}) {
         driftY: 0,
         scale: 0.95,
         idleAmp: 0,
-        duration: 0.48,
+        duration: 0.85,
         ease: "power3.out",
         onComplete: () => {
           // Click press!
           gsap.timeline()
-            .to(state, { scale: 0.78, duration: 0.08, ease: "power2.out" })
-            .to(state, { scale: 0.95, duration: 0.14, ease: "back.out(2)" });
+            .to(state, { scale: 0.78, duration: 0.12, ease: "power2.out" })
+            .to(state, { scale: 0.95, duration: 0.2, ease: "back.out(2)" });
 
           // Reveal selection box + badge
-          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(1.8)" });
-          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.24, delay: 0.06, ease: "power2.out" });
+          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.6)" });
+          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.36, delay: 0.12, ease: "power2.out" });
 
-          // Transform text into animated gradient
+          // Transform text into animated gradient after a readable pause
           setTimeout(() => {
             ccText.classList.add("is-gradient");
-            gsap.fromTo(ccText, { scale: 0.96 }, { scale: 1, duration: 0.28, ease: "back.out(2)" });
+            gsap.fromTo(ccText, { scale: 0.96 }, { scale: 1, duration: 0.42, ease: "back.out(1.8)" });
             // Release back to normal stop tracking after showing it off
             setTimeout(() => {
               activeSectionStop = prevStop;
               state.idleAmp = 0.28;
-            }, 900);
-          }, 260);
+            }, 1350);
+          }, 560);
         },
       });
-    }, 650);
+    }, 820);
   }
 
   window.addEventListener("hanniel:edit-creative-coder", (e) => {

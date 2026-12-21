@@ -100,22 +100,26 @@ export async function navigateWithTransition(rawUrl, options = {}) {
 
   try {
     const fetchUrl = targetKey === "projects" ? pagePath("projects/") : pagePath("");
-    const [htmlText] = await Promise.all([
-      fetchPageHtml(fetchUrl, targetKey),
-      new Promise((done) => {
-        gsap.to(pageContainer, {
-          opacity: 0,
-          y: -8,
-          duration: 0.16,
-          ease: "power2.in",
-          onComplete: done,
-        });
-      }),
-    ]);
+    const htmlText = await fetchPageHtml(fetchUrl, targetKey);
 
     const doc = new DOMParser().parseFromString(htmlText, "text/html");
     const nextContainer = doc.getElementById("page-container");
     if (!nextContainer) throw new Error("Missing #page-container");
+
+    // 1. Snapshot outgoing window so it stays visible while scaling to 0.74 and sliding left
+    const prevScrollTop = pageContainer.scrollTop || 0;
+    const outWin = pageContainer.cloneNode(true);
+    outWin.removeAttribute("id");
+    outWin.className = "win-switch-outgoing";
+    // Preserve exact visual scroll position inside the snapshot
+    const outInner = outWin.firstElementChild;
+    if (outInner && prevScrollTop > 0) {
+      outInner.style.transform = `translate3d(0, ${-prevScrollTop}px, 0)`;
+    }
+    // Strip duplicate IDs inside the visual snapshot so DOM queries target the live container
+    outWin.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    document.body.classList.add("is-window-switching");
+    document.body.appendChild(outWin);
 
     if (typeof activeCleanup === "function") {
       try {
@@ -124,7 +128,7 @@ export async function navigateWithTransition(rawUrl, options = {}) {
       activeCleanup = null;
     }
 
-    // Instant URL update right as the view swaps (just like quentinbrivet.fr)
+    // Instant URL update right as the view swaps
     if (push) {
       history.pushState({}, "", resolved.pathname + resolved.search + resolved.hash);
     }
@@ -132,6 +136,20 @@ export async function navigateWithTransition(rawUrl, options = {}) {
     if (doc.title) document.title = doc.title;
     pageContainer.innerHTML = nextContainer.innerHTML;
     pageContainer.scrollTop = 0;
+
+    // Position the live incoming window off-screen right, pre-scaled to 0.74
+    gsap.set(pageContainer, {
+      x: "105vw",
+      scale: 0.74,
+      borderRadius: 28,
+      opacity: 1,
+    });
+    gsap.set(outWin, {
+      x: 0,
+      scale: 1,
+      borderRadius: 0,
+      opacity: 1,
+    });
 
     const taskbar = document.getElementById("app-taskbar");
     if (window.__hannielSetTaskbarActive) {
@@ -156,18 +174,56 @@ export async function navigateWithTransition(rawUrl, options = {}) {
       activeCleanup = mountHomeView({ skipLoader: true });
     }
 
-    gsap.fromTo(
-      pageContainer,
-      { opacity: 0, y: 8 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.22,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      }
-    );
+    // Combo transition: scale down to ~0.74 -> brief delay -> slide left as incoming slides in -> scale up to 1
+    await new Promise((done) => {
+      gsap
+        .timeline({
+          onComplete: () => {
+            outWin.remove();
+            document.body.classList.remove("is-window-switching");
+            gsap.set(pageContainer, { clearProps: "transform,borderRadius,opacity" });
+            done();
+          },
+        })
+        // Beat 1: scale outgoing window down to 0.74
+        .to(outWin, {
+          scale: 0.74,
+          borderRadius: 28,
+          duration: 0.28,
+          ease: "power3.out",
+        })
+        // Beat 2: brief pause so the depth shift registers
+        .to({}, { duration: 0.12 })
+        // Beat 3: slide outgoing window left while incoming window slides in from right
+        .to(
+          outWin,
+          {
+            x: "-105vw",
+            duration: 0.44,
+            ease: "power3.inOut",
+          },
+          "slide"
+        )
+        .to(
+          pageContainer,
+          {
+            x: 0,
+            duration: 0.44,
+            ease: "power3.inOut",
+          },
+          "slide"
+        )
+        // Beat 4: scale incoming window back up to full screen
+        .to(pageContainer, {
+          scale: 1,
+          borderRadius: 0,
+          duration: 0.28,
+          ease: "power3.out",
+        });
+    });
   } catch (_) {
+    document.querySelectorAll(".win-switch-outgoing").forEach((el) => el.remove());
+    document.body.classList.remove("is-window-switching");
     try {
       sessionStorage.setItem("hanniel404btw_skip_loader", "1");
     } catch (_) {}

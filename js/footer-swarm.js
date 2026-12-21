@@ -105,7 +105,6 @@ export function initFooterSwarm() {
   const fwHanniel = document.getElementById("fw-hanniel");
   const fw404 = document.getElementById("fw-404");
   const fwBtw = document.getElementById("fw-btw");
-  const replayBtn = document.getElementById("footer-replay-swarm");
   const scroller = document.getElementById("page-container");
 
   if (!footer || !wordmark || !fwHanniel || !fw404 || !fwBtw) return () => {};
@@ -222,29 +221,29 @@ export function initFooterSwarm() {
     });
     activeTl = tl;
 
-    // 0. Fan out the 3 clones from Hanniel's cursor center
-    tl.to(cType, { alpha: 1, duration: 0.18 }, 0)
-      .to(cDrag, { alpha: 1, duration: 0.18 }, 0.06)
-      .to(cResize, { alpha: 1, duration: 0.18 }, 0.12)
-      .to(cType.p, { x: wmRect.left + 20, y: wmRect.top + wmRect.height * 0.55, duration: 0.36, ease: "power3.out" }, 0.05)
-      .to(cDrag.p, { x: originX - 180, y: originY - 50, duration: 0.42, ease: "power3.out" }, 0.08)
-      .to(cResize.p, { x: originX + 180, y: originY + 20, duration: 0.44, ease: "power3.out" }, 0.12);
+    // 0. Fan out the 3 clones from Hanniel's cursor center (slower, deliberate pace)
+    tl.to(cType, { alpha: 1, duration: 0.28 }, 0)
+      .to(cDrag, { alpha: 1, duration: 0.28 }, 0.12)
+      .to(cResize, { alpha: 1, duration: 0.28 }, 0.24)
+      .to(cType.p, { x: wmRect.left + 20, y: wmRect.top + wmRect.height * 0.55, duration: 0.62, ease: "power3.out" }, 0.08)
+      .to(cDrag.p, { x: originX - 180, y: originY - 50, duration: 0.72, ease: "power3.out" }, 0.14)
+      .to(cResize.p, { x: originX + 180, y: originY + 20, duration: 0.76, ease: "power3.out" }, 0.2);
 
     // ---------------------------------------------------------
     // CLONE 1: Type out hanniel404btw in generic font, then swap
-    // font of hanniel, color of 404, font of btw
+    // font of hanniel, color of 404, font of btw LIVE
     // ---------------------------------------------------------
     const typeState = { n: 0 };
     const fullWord = "hanniel404btw";
     tl.call(() => {
       fwHanniel.classList.add("fw-caret");
-    }, null, 0.44)
-      .to(cType, { press: 0.8, duration: 0.06, yoyo: true, repeat: 1 }, 0.42)
+    }, null, 0.74)
+      .to(cType, { press: 0.78, duration: 0.09, yoyo: true, repeat: 1 }, 0.72)
       .to(
         typeState,
         {
           n: fullWord.length,
-          duration: 1.05,
+          duration: 1.85,
           ease: "none",
           onUpdate: () => {
             const count = Math.round(typeState.n);
@@ -265,13 +264,13 @@ export function initFooterSwarm() {
             }
           },
         },
-        0.48
+        0.82
       )
       .call(() => {
         fwHanniel.classList.remove("fw-caret");
         fw404.classList.remove("fw-caret");
         fwBtw.classList.remove("fw-caret");
-      }, null, 1.62);
+      }, null, 2.8);
 
     // Helper for selecting a text segment & swapping its style live
     function scheduleTextStyleStep(targetEl, tagText, chipText, startTime) {
@@ -279,9 +278,9 @@ export function initFooterSwarm() {
       let chip = null;
       tl.call(() => {
         const r = targetEl.getBoundingClientRect();
-        gsap.to(cType.p, { x: r.left + r.width * 0.5, y: r.top + r.height * 0.52, duration: 0.28, ease: "power2.inOut" });
+        gsap.to(cType.p, { x: r.left + r.width * 0.5, y: r.top + r.height * 0.52, duration: 0.48, ease: "power2.inOut" });
       }, null, startTime)
-        .to(cType, { press: 0.78, duration: 0.06, yoyo: true, repeat: 1 }, startTime + 0.26)
+        .to(cType, { press: 0.78, duration: 0.09, yoyo: true, repeat: 1 }, startTime + 0.46)
         .call(() => {
           box = createLiveSelBox(targetEl, tagText);
           trackedBoxes.add(box);
@@ -289,49 +288,49 @@ export function initFooterSwarm() {
           const r = targetEl.getBoundingClientRect();
           chip = showActionChip(r.left + r.width * 0.45, r.bottom - 18, chipText);
           activeOverlays.push(chip);
-        }, null, startTime + 0.3)
+        }, null, startTime + 0.52)
         .call(() => {
           targetEl.classList.add("is-styled");
           if (box) box.place();
-          gsap.fromTo(targetEl, { scale: 0.94 }, { scale: 1, duration: 0.28, ease: "back.out(2)" });
-        }, null, startTime + 0.52)
+          gsap.fromTo(targetEl, { scale: 0.94 }, { scale: 1, duration: 0.42, ease: "back.out(1.8)" });
+        }, null, startTime + 0.95)
         .call(() => {
-          if (chip) chip.close(0.18);
+          if (chip) chip.close(0.22);
           if (box) {
             trackedBoxes.delete(box);
             box.remove();
           }
-        }, null, startTime + 0.88);
+        }, null, startTime + 1.62);
     }
 
-    scheduleTextStyleStep(fwHanniel, "Text · hanniel", "Font → Display Bold", 1.72);
-    scheduleTextStyleStep(fw404, "Text · 404", "Fill → Cobalt #3B5BDB", 2.75);
-    scheduleTextStyleStep(fwBtw, "Text · btw", "Font → Instrument Serif", 3.75);
+    scheduleTextStyleStep(fwHanniel, "Text · hanniel", "Font → Display Bold", 3.05);
+    scheduleTextStyleStep(fw404, "Text · 404", "Fill → Cobalt #3B5BDB", 4.95);
+    scheduleTextStyleStep(fwBtw, "Text · btw", "Font → Instrument Serif", 6.85);
 
     // ---------------------------------------------------------
-    // CLONE 2: Drag & reposition emoji stickers
+    // CLONE 2: Drag & reposition emoji stickers (slower)
     // ---------------------------------------------------------
     stickers.forEach((sticker, idx) => {
-      const tStart = 0.55 + idx * 1.1;
+      const tStart = 0.95 + idx * 1.85;
       let sBox = null;
 
       tl.call(() => {
         const r = sticker.getBoundingClientRect();
-        gsap.to(cDrag.p, { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5, duration: 0.34, ease: "power2.inOut" });
+        gsap.to(cDrag.p, { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5, duration: 0.56, ease: "power2.inOut" });
       }, null, tStart)
-        .to(cDrag, { press: 0.78, duration: 0.06 }, tStart + 0.34)
+        .to(cDrag, { press: 0.78, duration: 0.09 }, tStart + 0.56)
         .call(() => {
           sBox = createLiveSelBox(sticker, `sticker_${idx + 1}.gif`, "is-pink");
           trackedBoxes.add(sBox);
           activeOverlays.push(sBox);
-        }, null, tStart + 0.38)
+        }, null, tStart + 0.62)
         .to(
           sticker,
           {
             x: 0,
             y: 0,
             rotation: idx === 1 ? 6 : -6,
-            duration: 0.58,
+            duration: 0.96,
             ease: "power3.inOut",
             onUpdate: () => {
               const r = sticker.getBoundingClientRect();
@@ -340,31 +339,31 @@ export function initFooterSwarm() {
               if (sBox) sBox.place();
             },
           },
-          tStart + 0.4
+          tStart + 0.68
         )
-        .to(cDrag, { press: 1, duration: 0.08 }, tStart + 1.0)
+        .to(cDrag, { press: 1, duration: 0.12 }, tStart + 1.66)
         .call(() => {
           if (sBox) {
             trackedBoxes.delete(sBox);
             sBox.remove();
           }
-        }, null, tStart + 1.06);
+        }, null, tStart + 1.78);
     });
 
     // ---------------------------------------------------------
-    // CLONE 3: Resize & settle each sticker after Clone 2 drops it
+    // CLONE 3: Resize & settle each sticker after Clone 2 drops it (slower)
     // ---------------------------------------------------------
     stickers.forEach((sticker, idx) => {
-      const tStart = 1.66 + idx * 1.05;
+      const tStart = 2.85 + idx * 1.85;
       let rBox = null;
       let chip = null;
       const sizeProxy = { w: Math.round((stagingOffsets[idx]?.scale || 0.6) * 86) };
 
       tl.call(() => {
         const r = sticker.getBoundingClientRect();
-        gsap.to(cResize.p, { x: r.right, y: r.bottom, duration: 0.32, ease: "power2.inOut" });
+        gsap.to(cResize.p, { x: r.right, y: r.bottom, duration: 0.54, ease: "power2.inOut" });
       }, null, tStart)
-        .to(cResize, { press: 0.78, duration: 0.06 }, tStart + 0.32)
+        .to(cResize, { press: 0.78, duration: 0.09 }, tStart + 0.54)
         .call(() => {
           rBox = createLiveSelBox(sticker, "Resize", "is-teal");
           trackedBoxes.add(rBox);
@@ -372,14 +371,14 @@ export function initFooterSwarm() {
           const r = sticker.getBoundingClientRect();
           chip = showActionChip(r.right, r.bottom - 12, `W ${sizeProxy.w}px`);
           activeOverlays.push(chip);
-        }, null, tStart + 0.36)
+        }, null, tStart + 0.6)
         .to(
           sticker,
           {
             scale: 1,
             rotation: 0,
-            duration: 0.5,
-            ease: "back.out(1.6)",
+            duration: 0.86,
+            ease: "back.out(1.45)",
             onUpdate: () => {
               const r = sticker.getBoundingClientRect();
               cResize.p.x = r.right;
@@ -388,42 +387,42 @@ export function initFooterSwarm() {
               if (chip) chip.moveTo(r.right, r.bottom - 12);
             },
           },
-          tStart + 0.38
+          tStart + 0.64
         )
         .to(
           sizeProxy,
           {
             w: 86,
-            duration: 0.5,
+            duration: 0.86,
             ease: "power2.out",
             onUpdate: () => {
               if (chip) chip.setText(`W ${Math.round(sizeProxy.w)}px`);
             },
           },
-          tStart + 0.38
+          tStart + 0.64
         )
-        .to(cResize, { press: 1, duration: 0.08 }, tStart + 0.9)
+        .to(cResize, { press: 1, duration: 0.12 }, tStart + 1.54)
         .call(() => {
-          if (chip) chip.close(0.14);
+          if (chip) chip.close(0.2);
           if (rBox) {
             trackedBoxes.delete(rBox);
             rBox.remove();
           }
-        }, null, tStart + 0.95);
+        }, null, tStart + 1.66);
     });
 
     // Final converge & merge clones back into center
-    const endAt = 4.82;
+    const endAt = 8.65;
     tl.call(() => {
       const r = wordmark.getBoundingClientRect();
       const cx = r.left + r.width * 0.5;
       const cy = r.top + r.height * 0.5;
       activeClones.forEach((c, i) => {
-        gsap.to(c.p, { x: cx, y: cy, duration: 0.38, delay: i * 0.04, ease: "power3.in" });
-        gsap.to(c, { alpha: 0, press: 0.5, duration: 0.28, delay: 0.16 + i * 0.04 });
+        gsap.to(c.p, { x: cx, y: cy, duration: 0.56, delay: i * 0.06, ease: "power3.in" });
+        gsap.to(c, { alpha: 0, press: 0.5, duration: 0.36, delay: 0.24 + i * 0.06 });
       });
     }, null, endAt)
-      .to({}, { duration: 0.55 }, endAt);
+      .to({}, { duration: 0.8 }, endAt);
   }
 
   // Trigger automatically once when scrolling into the footer
@@ -436,12 +435,6 @@ export function initFooterSwarm() {
       if (!hasPlayedOnce) runSwarm();
     },
   });
-
-  if (replayBtn) {
-    replayBtn.addEventListener("click", () => {
-      runSwarm();
-    });
-  }
 
   return function cleanupFooterSwarm() {
     if (st) st.kill();

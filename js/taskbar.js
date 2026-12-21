@@ -44,6 +44,23 @@ export function initTaskbar(activeId = "home", options = {}) {
         <span class="tb-tooltip" role="tooltip">Menu</span>
       </button>
     `,
+    home: `
+      <a
+        href="${pagePath("")}"
+        class="tb-app-btn tb-home-btn"
+        data-tb-item="home"
+        data-tb-route="home"
+        aria-label="Home"
+        ${activeId === "projects" ? "" : 'style="display:none;"'}
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/>
+          <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
+        </svg>
+        <span class="tb-tooltip" role="tooltip">Home</span>
+      </a>
+    `,
     projects: `
       <a
         href="${pagePath("projects/")}"
@@ -76,7 +93,7 @@ export function initTaskbar(activeId = "home", options = {}) {
     `,
   };
 
-  const defaultOrder = ["start", "projects", "about", "dvd", "wardrobe"];
+  const defaultOrder = ["start", "home", "projects", "about", "dvd", "wardrobe"];
   const saved = getSavedOrder();
   const orderedKeys = saved
     ? [...saved.filter((k) => ITEMS_MAP[k]), ...defaultOrder.filter((k) => !saved.includes(k))]
@@ -247,6 +264,10 @@ export function initTaskbar(activeId = "home", options = {}) {
 
   window.__hannielSetTaskbarActive = (nextActiveId, opts = {}) => {
     bar.classList.toggle("is-compact", Boolean(opts.compact));
+    const homeBtn = bar.querySelector('[data-tb-item="home"]');
+    if (homeBtn) {
+      homeBtn.style.display = nextActiveId === "projects" ? "" : "none";
+    }
     bar.querySelectorAll("[data-tb-route]").forEach((el) => {
       el.classList.toggle("active", el.dataset.tbRoute === nextActiveId);
     });
