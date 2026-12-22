@@ -76,7 +76,7 @@ export function initInfiniteGallery() {
       <div>
         <h1>Selected work.</h1>
       </div>
-      <p>One live flagship build right now — crafted end-to-end with zero templates. More experiments on the way.</p>
+      <p>One live flagship build right now - crafted end-to-end with zero templates. More experiments on the way.</p>
     </div>
 
     <article class="ps-feature-card" id="ps-feature-card" role="button" tabindex="0" aria-label="Open ${project.title} project details">

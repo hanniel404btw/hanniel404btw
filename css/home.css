@@ -1,5 +1,5 @@
 /* ==========================================================================
-   hanniel404btw — Home Page (Odometer Loader + deckerj.com-Inspired Layout)
+   hanniel404btw - Home Page (Odometer Loader + deckerj.com-Inspired Layout)
    ========================================================================== */
 
 /* --- Module A: Pure GSAP Vertical Odometer Loader --- */
@@ -421,7 +421,7 @@ body.is-hero-intro-locking .page-container {
   border-color: #7950f2;
 }
 
-/* Remove subagent cursor styles — Hanniel's own cursor handles live edits */
+/* Remove subagent cursor styles - Hanniel's own cursor handles live edits */
 
 /* Handwritten + Loop-di-loop SVG Arrow Annotations */
 .hand-loop-note {

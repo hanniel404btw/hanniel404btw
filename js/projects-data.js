@@ -1,4 +1,4 @@
-// Project Data (TheChubbitz) — root-safe asset URLs for `/` and `/projects/`
+// Project Data (TheChubbitz) - root-safe asset URLs for `/` and `/projects/`
 import { assetPath } from "./paths.js";
 
 export const PROJECTS_DATA = [

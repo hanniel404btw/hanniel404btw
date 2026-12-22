@@ -85,22 +85,10 @@ export function initMenuDrawer() {
     menuEl.setAttribute("aria-hidden", "true");
     menuEl.innerHTML = `
       <div class="trapdoor-grid trapdoor-2x2">
-        <div class="td-cell td-tl">
-          <span class="trapdoor-col-label">01 · home</span>
-          ${renderLinkItem(MENU_ITEMS[0], 0)}
-        </div>
-        <div class="td-cell td-tr">
-          <span class="trapdoor-col-label">02 · work</span>
-          ${renderLinkItem(MENU_ITEMS[1], 1)}
-        </div>
-        <div class="td-cell td-bl">
-          <span class="trapdoor-col-label">03 · how i work</span>
-          ${renderLinkItem(MENU_ITEMS[2], 2)}
-        </div>
-        <div class="td-cell td-br">
-          <span class="trapdoor-col-label">04 · say hi</span>
-          ${renderLinkItem(MENU_ITEMS[3], 3)}
-        </div>
+        <div class="td-cell td-tl">${renderLinkItem(MENU_ITEMS[0], 0)}</div>
+        <div class="td-cell td-tr">${renderLinkItem(MENU_ITEMS[1], 1)}</div>
+        <div class="td-cell td-bl">${renderLinkItem(MENU_ITEMS[2], 2)}</div>
+        <div class="td-cell td-br">${renderLinkItem(MENU_ITEMS[3], 3)}</div>
       </div>
 
       <div class="trapdoor-contact-row">

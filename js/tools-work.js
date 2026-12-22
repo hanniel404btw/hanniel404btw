@@ -51,7 +51,7 @@ export function initToolsWorkStage() {
       kr: "4deg",
       d: "1.5s",
       level: "Go-To Weapon · 2 yrs",
-      desc: "My strongest visual design tool — brand identities, pitch decks, social graphics, and sharp visual compositions shipped fast.",
+      desc: "My strongest visual design tool - brand identities, pitch decks, social graphics, and sharp visual compositions shipped fast.",
     },
     {
       slug: "firebase",

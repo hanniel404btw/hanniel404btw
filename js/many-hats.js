@@ -1,4 +1,4 @@
-// Process Section: From Messy Brief to Living Website (No dashboards — playful creative brand & interactive web canvas)
+// Process Section: From Messy Brief to Living Website (No dashboards - playful creative brand & interactive web canvas)
 import { assetPath } from "./paths.js";
 
 export function initManyHats() {
