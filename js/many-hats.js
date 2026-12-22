@@ -55,74 +55,96 @@ export function initManyHats() {
     ["GR", "#a0a09a", "Vibe", "Keep it lifeless corporate grey, play it safe.", [46, 43]],
   ];
 
-  const bannerSrc = assetPath("assets/projects/embed_banner.png");
   const paletteGif = assetPath("assets/Artist Palette.gif");
   const sparklesImg = assetPath("assets/Sparkles.png");
 
-  // Playful Creative Web & Character World Showcase (1200 x 675, zero dashboards)
+  // Generic Playful Interactive Brand Showcase (1200 x 675, zero dashboards, zero Chubbitz)
   const SCREEN = `
     <div class="f-grid">${"<i></i>".repeat(12)}</div>
     <span class="f-spec" style="left:48px;top:74px">Hero canvas · 656 × 544 · r24</span>
-    <span class="f-spec" style="left:360px;top:172px">Fredoka 50 / tight tracking</span>
+    <span class="f-spec" style="left:360px;top:172px">Display 50 / tight tracking</span>
     <span class="f-spec" style="left:380px;top:534px">Tactile pill · 4px lip</span>
-    <span class="f-spec" style="left:724px;top:74px">Character stage · 16:10</span>
+    <span class="f-spec" style="left:724px;top:74px">Visual stage · 16:10</span>
     <span class="f-spec" style="left:724px;top:418px">Spring curve · back.out(1.7)</span>
     <i class="f-red" style="left:700px;top:248px;width:20px"><span>20</span></i>
 
     <header class="cw-topbar f-b">
       <div class="cw-brand">
-        <span class="cw-dot f-b">★</span>
-        <span class="f-x">thechubbitz.world</span>
+        <span class="cw-dot f-b">✦</span>
+        <span class="f-x">solaris.studio</span>
       </div>
       <nav class="cw-nav f-b">
-        <span class="cw-on f-x">World</span>
-        <span class="f-x">Characters</span>
-        <span class="f-x">Episodes</span>
-        <span class="f-x">Sponsor</span>
+        <span class="cw-on f-x">Work</span>
+        <span class="f-x">Playground</span>
+        <span class="f-x">About</span>
+        <span class="f-x">Contact</span>
       </nav>
-      <span class="cw-cta-mini f-b"><span class="f-x">Join Drop 04 ↗</span></span>
+      <span class="cw-cta-mini f-b"><span class="f-x">Start a build ↗</span></span>
     </header>
 
     <section class="cw-hero-card f-b">
-      <span class="cw-tape-tag f-b"><span class="f-x">episode 04 · interactive brand world</span></span>
+      <span class="cw-tape-tag f-b"><span class="f-x">launch 04 · interactive brand site</span></span>
       <h3 class="cw-headline">
-        <span class="f-x">Tiny 3D characters with</span>
+        <span class="f-x">Websites with</span>
         <em class="cw-hl f-b"><span class="f-x">main-character</span></em>
         <span class="f-x">energy.</span>
       </h3>
       <p class="cw-sub">
-        <span class="f-x">A tactile sketchbook web world built with live SVG wobble borders, 7fps line-boil typography, and playful GSAP physics.</span>
+        <span class="f-x">A playful, tactile brand experience built with expressive type, live micro-interactions, and 60fps GSAP spring physics.</span>
       </p>
 
       <div class="cw-badges">
-        <span class="cw-chip cw-c1 f-b"><span class="f-x">✦ SVG feTurbulence</span></span>
+        <span class="cw-chip cw-c1 f-b"><span class="f-x">✦ Custom Motion</span></span>
         <span class="cw-chip cw-c2 f-b"><span class="f-x">⚡ 60fps GSAP Springs</span></span>
-        <span class="cw-chip cw-c3 f-b"><span class="f-x">🎨 Custom 3D Cast</span></span>
+        <span class="cw-chip cw-c3 f-b"><span class="f-x">🎨 Brand Visuals</span></span>
         <span class="cw-chip cw-c4 f-b"><span class="f-x">📱 Thumb-first UI</span></span>
       </div>
 
       <div class="cw-actions">
-        <span class="cw-btn-pri f-b"><span class="f-x">Explore the world →</span></span>
-        <span class="cw-btn-sec f-b"><span class="f-x">▶ Watch 18s reel</span></span>
-        <span class="cw-hand-note"><span class="f-x">every border wobbles live!</span></span>
+        <span class="cw-btn-pri f-b"><span class="f-x">Explore the work →</span></span>
+        <span class="cw-btn-sec f-b"><span class="f-x">▶ Preview demo</span></span>
+        <span class="cw-hand-note"><span class="f-x">crafted pixel by pixel!</span></span>
       </div>
     </section>
 
     <section class="cw-char-card f-b">
       <div class="cw-card-hd">
-        <b class="f-x">Chub #04 · World Stage</b>
-        <span class="cw-live-pill f-b"><span class="f-x">● Live 3D</span></span>
+        <b class="f-x">Scene #04 · Visual Stage</b>
+        <span class="cw-live-pill f-b"><span class="f-x">● Interactive</span></span>
       </div>
       <div class="cw-char-stage f-b">
-        <img class="cw-stage-img" src="${bannerSrc}" alt="" />
-        <div class="cw-wf-placeholder"><span class="f-x">3D Character Viewport · 16:9</span></div>
+        <svg class="cw-stage-img" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="solSky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#DBEAFE"/>
+              <stop offset="55%" stop-color="#EDE9FE"/>
+              <stop offset="100%" stop-color="#FEF3C7"/>
+            </linearGradient>
+            <linearGradient id="solOrb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5C7CFA"/>
+              <stop offset="100%" stop-color="#3B5BDB"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="220" fill="url(#solSky)"/>
+          <g stroke="rgba(17,17,17,0.08)" stroke-width="1">
+            <path d="M0 44H420M0 88H420M0 132H420M0 176H420M70 0V220M140 0V220M210 0V220M280 0V220M350 0V220"/>
+          </g>
+          <rect x="44" y="42" width="126" height="134" rx="22" fill="#FFD24C" stroke="#111111" stroke-width="4" transform="rotate(-7 107 109)"/>
+          <circle cx="230" cy="112" r="56" fill="url(#solOrb)" stroke="#111111" stroke-width="4"/>
+          <circle cx="212" cy="94" r="14" fill="rgba(255,255,255,0.35)"/>
+          <rect x="262" y="54" width="112" height="112" rx="24" fill="#12B886" stroke="#111111" stroke-width="4" transform="rotate(8 318 110)"/>
+          <path d="M318 82 L326 102 L346 110 L326 118 L318 138 L310 118 L290 110 L310 102 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="74" y="138" width="144" height="36" rx="18" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+          <text x="146" y="161" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="14" fill="#111111">LIVE CANVAS</text>
+        </svg>
+        <div class="cw-wf-placeholder"><span class="f-x">Interactive Visual Stage · 16:9</span></div>
         <img class="cw-float-em e1" src="${sparklesImg}" alt="" />
         <img class="cw-float-em e2" src="${paletteGif}" alt="" />
       </div>
       <div class="cw-char-meta">
-        <span class="cw-mini-tag f-b"><span class="f-x">7fps line-boil</span></span>
-        <span class="cw-mini-tag f-b"><span class="f-x">Sponsor ready</span></span>
-        <span class="cw-mini-tag cw-accent f-b"><span class="f-x">Tap to boop</span></span>
+        <span class="cw-mini-tag f-b"><span class="f-x">Tactile UI</span></span>
+        <span class="cw-mini-tag f-b"><span class="f-x">Brand ready</span></span>
+        <span class="cw-mini-tag cw-accent f-b"><span class="f-x">60fps motion</span></span>
       </div>
     </section>
 
