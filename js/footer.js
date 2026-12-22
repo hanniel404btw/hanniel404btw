@@ -1,4 +1,6 @@
-// Interactive Footer: deckerj-styled Gmail + Copy Pill (black "Copied!" 5s, zero confetti) + Draggable Stickers + Back-to-Top
+// Interactive Footer: deckerj-styled Gmail + Copy Pill + Exact quentinbrivet.fr .now__card + Draggable Stickers
+import { renderNowCardMarkup, attachNowCard } from "./now-card.js";
+
 export function initFooter() {
   const mailPill = document.getElementById("footer-mail-pill");
   const copyBtn = document.getElementById("footer-copy-email");
@@ -112,8 +114,17 @@ export function initFooter() {
     updateBackTopVisibility();
   }
 
+  // Mount exact quentinbrivet.fr .now__card in footer
+  const footerNowWrap = document.getElementById("footer-now-wrap");
+  let cleanupNow = null;
+  if (footerNowWrap) {
+    footerNowWrap.innerHTML = renderNowCardMarkup("footer");
+    cleanupNow = attachNowCard(footerNowWrap.querySelector(".now__card"));
+  }
+
   return function cleanupFooter() {
     clearTimeout(resetTimer);
+    if (cleanupNow) cleanupNow();
     if (scroller) scroller.removeEventListener("scroll", updateBackTopVisibility);
     window.removeEventListener("scroll", updateBackTopVisibility);
     window.removeEventListener("resize", updateBackTopVisibility);

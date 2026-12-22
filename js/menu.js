@@ -87,14 +87,16 @@ export function initMenuDrawer() {
       <div class="trapdoor-grid">
         <div class="menu-links-col-left">
           <span class="trapdoor-col-label">explore</span>
-          <nav class="menu-links-list">
-            ${MENU_ITEMS.slice(0, 2).map((item, i) => renderLinkItem(item, i)).join("")}
+          <nav class="menu-links-list" aria-label="Home and sections">
+            ${renderLinkItem(MENU_ITEMS[0], 0)}
+            ${renderLinkItem(MENU_ITEMS[2], 2)}
+            ${renderLinkItem(MENU_ITEMS[3], 3)}
           </nav>
         </div>
         <div class="menu-links-col-right">
-          <span class="trapdoor-col-label">sections</span>
-          <nav class="menu-links-list">
-            ${MENU_ITEMS.slice(2, 4).map((item, i) => renderLinkItem(item, i + 2)).join("")}
+          <span class="trapdoor-col-label">work</span>
+          <nav class="menu-links-list" aria-label="Projects">
+            ${renderLinkItem(MENU_ITEMS[1], 1)}
           </nav>
         </div>
       </div>

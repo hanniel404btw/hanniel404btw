@@ -33,15 +33,11 @@ export const PROJECTS_DATA = [
         </div>
 
         <div class="chub-visual" style="overflow:hidden;padding:0;">
-          <video
-            src="${assetPath("assets/projects/random_chub.mp4")}"
-            poster="${assetPath("assets/projects/embed_banner.png")}"
-            autoplay
-            loop
-            muted
-            playsinline
+          <img
+            src="${assetPath("assets/projects/embed_banner.png")}"
+            alt="@TheChubbitz interactive character world preview"
             style="width:100%;height:100%;object-fit:cover;display:block;"
-          ></video>
+          />
         </div>
 
         <div class="chub-footer">

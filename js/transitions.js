@@ -106,21 +106,62 @@ export async function navigateWithTransition(rawUrl, options = {}) {
     const nextContainer = doc.getElementById("page-container");
     if (!nextContainer) throw new Error("Missing #page-container");
 
-    // 1. Snapshot outgoing window so it stays visible while scaling to 0.74 and sliding left
-    const prevScrollTop = pageContainer.scrollTop || 0;
-    const outWin = pageContainer.cloneNode(true);
-    outWin.removeAttribute("id");
-    outWin.className = "win-switch-outgoing";
-    // Preserve exact visual scroll position inside the snapshot
-    const outInner = outWin.firstElementChild;
-    if (outInner && prevScrollTop > 0) {
-      outInner.style.transform = `translate3d(0, ${-prevScrollTop}px, 0)`;
-    }
-    // Strip duplicate IDs inside the visual snapshot so DOM queries target the live container
-    outWin.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-    document.body.classList.add("is-window-switching");
-    document.body.appendChild(outWin);
+    // Quentin Brivet-style Figma Infinite Canvas camera transition:
+    // Logarithmic zoom-out -> horizontal pan across dot-grid canvas with mid-pan dip
+    // & gliding #0d99ff frame selection box -> logarithmic zoom-in into destination frame
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const GAP = Math.max(160, Math.round(W * 0.14));
+    const dir = targetKey === "projects" ? 1 : -1;
+    const fromX = 0;
+    const toX = dir * (W + GAP);
 
+    const prevScrollTop = pageContainer.scrollTop || 0;
+    const fromClone = pageContainer.cloneNode(true);
+    fromClone.removeAttribute("id");
+    fromClone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    fromClone.style.cssText = `width:${W}px;height:${H}px;overflow:hidden;position:relative;`;
+    if (fromClone.firstElementChild && prevScrollTop > 0) {
+      fromClone.firstElementChild.style.transform = `translate3d(0, ${-prevScrollTop}px, 0)`;
+    }
+
+    // Build infinite canvas overlay
+    const overlay = document.createElement("div");
+    overlay.className = "figma-canvas-overlay";
+    const world = document.createElement("div");
+    world.className = "figma-canvas-world";
+
+    const fromFrame = document.createElement("div");
+    fromFrame.className = "figma-cv-frame";
+    fromFrame.style.cssText = `left:${fromX}px;top:0;width:${W}px;height:${H}px;`;
+    fromFrame.appendChild(fromClone);
+
+    const toFrame = document.createElement("div");
+    toFrame.className = "figma-cv-frame";
+    toFrame.style.cssText = `left:${toX}px;top:0;width:${W}px;height:${H}px;`;
+
+    const labelSize = W < 720 ? 34 : 46;
+    const fromLabel = document.createElement("div");
+    fromLabel.className = "figma-cv-label is-selected";
+    fromLabel.textContent = currentKey === "projects" ? "Projects" : "Home";
+    fromLabel.style.cssText = `left:${fromX}px;top:${-labelSize - 18}px;font-size:${labelSize}px;`;
+
+    const toLabel = document.createElement("div");
+    toLabel.className = "figma-cv-label";
+    toLabel.textContent = targetKey === "projects" ? "Projects" : "Home";
+    toLabel.style.cssText = `left:${toX}px;top:${-labelSize - 18}px;font-size:${labelSize}px;`;
+
+    const selBox = document.createElement("div");
+    selBox.className = "figma-cv-sel";
+    selBox.innerHTML = `<i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>`;
+    selBox.style.cssText = `left:0;top:0;width:${W}px;height:${H}px;opacity:0;transform:translate3d(${fromX}px,0,0);`;
+
+    world.append(fromFrame, toFrame, fromLabel, toLabel, selBox);
+    overlay.appendChild(world);
+    document.body.appendChild(overlay);
+    document.body.classList.add("is-window-switching");
+
+    // Clean up old view & mount new view inside the live container
     if (typeof activeCleanup === "function") {
       try {
         activeCleanup();
@@ -128,28 +169,12 @@ export async function navigateWithTransition(rawUrl, options = {}) {
       activeCleanup = null;
     }
 
-    // Instant URL update right as the view swaps
     if (push) {
       history.pushState({}, "", resolved.pathname + resolved.search + resolved.hash);
     }
-
     if (doc.title) document.title = doc.title;
     pageContainer.innerHTML = nextContainer.innerHTML;
     pageContainer.scrollTop = 0;
-
-    // Position the live incoming window off-screen right, pre-scaled to 0.74
-    gsap.set(pageContainer, {
-      x: "105vw",
-      scale: 0.74,
-      borderRadius: 28,
-      opacity: 1,
-    });
-    gsap.set(outWin, {
-      x: 0,
-      scale: 1,
-      borderRadius: 0,
-      opacity: 1,
-    });
 
     const taskbar = document.getElementById("app-taskbar");
     if (window.__hannielSetTaskbarActive) {
@@ -174,55 +199,89 @@ export async function navigateWithTransition(rawUrl, options = {}) {
       activeCleanup = mountHomeView({ skipLoader: true });
     }
 
-    // Combo transition: scale down to ~0.74 -> brief delay -> slide left as incoming slides in -> scale up to 1
+    // Clone the freshly mounted incoming container into toFrame for crisp camera preview
+    const toPreview = pageContainer.cloneNode(true);
+    toPreview.removeAttribute("id");
+    toPreview.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    toPreview.style.cssText = `width:${W}px;height:${H}px;overflow:hidden;position:relative;visibility:visible;`;
+    toFrame.appendChild(toPreview);
+
+    // Camera state matching Quentin Brivet's logarithmic zoom math
+    const targetScale = W < 720 ? 0.42 : 0.30;
+    const zOut = Math.log(targetScale);
+    const zMidDip = Math.log(targetScale * 0.85) - zOut;
+
+    const cam = {
+      fx: fromX + W / 2,
+      fy: H / 2,
+      z: 0,
+      zr: 0,
+    };
+
+    const renderCam = () => {
+      const s = Math.exp(cam.z + cam.zr);
+      const tx = W / 2 - cam.fx * s;
+      const ty = H / 2 - cam.fy * s;
+      world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+      // Scale dot grid subtly with camera zoom like Figma
+      const gridSize = Math.max(10, Math.round(48 * s));
+      overlay.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+      overlay.style.backgroundPosition = `${tx}px ${ty}px`;
+    };
+    renderCam();
+
+    const selState = { x: fromX, opacity: 0 };
+    const renderSel = () => {
+      selBox.style.transform = `translate3d(${selState.x}px, 0, 0)`;
+      selBox.style.opacity = String(selState.opacity);
+    };
+    renderSel();
+
+    gsap.ticker.add(renderCam);
+    gsap.ticker.add(renderSel);
+
     await new Promise((done) => {
-      gsap
-        .timeline({
-          onComplete: () => {
-            outWin.remove();
-            document.body.classList.remove("is-window-switching");
-            gsap.set(pageContainer, { clearProps: "transform,borderRadius,opacity" });
-            done();
-          },
-        })
-        // Beat 1: scale outgoing window down to 0.74
-        .to(outWin, {
-          scale: 0.74,
-          borderRadius: 28,
-          duration: 0.28,
-          ease: "power3.out",
-        })
-        // Beat 2: brief pause so the depth shift registers
-        .to({}, { duration: 0.12 })
-        // Beat 3: slide outgoing window left while incoming window slides in from right
+      const tl = gsap.timeline({
+        onComplete: () => {
+          gsap.ticker.remove(renderCam);
+          gsap.ticker.remove(renderSel);
+          overlay.remove();
+          document.body.classList.remove("is-window-switching");
+          gsap.set(pageContainer, { clearProps: "transform,opacity,visibility" });
+          done();
+        },
+      });
+
+      // Overlay starts immediately opaque at cam.z=0 so the trapdoor menu underneath never flashes
+      tl.set(overlay, { opacity: 1 }, 0)
+        // Zoom OUT from current frame into Figma infinite canvas
+        .to(cam, { z: zOut, duration: 0.52, ease: "power3.inOut" }, 0)
+        // Show blue #0d99ff Figma selection ring on outgoing frame
+        .to(selState, { opacity: 1, duration: 0.16, ease: "none" }, 0.24)
+        // Pan horizontally to incoming frame with gentle mid-pan zoom-out arc
+        .to(cam, { fx: toX + W / 2, duration: 0.56, ease: "power2.inOut" }, 0.42)
+        .to(cam, { zr: zMidDip, duration: 0.28, ease: "sine.out" }, 0.42)
+        .to(cam, { zr: 0, duration: 0.28, ease: "sine.in" }, 0.70)
+        // Glide blue selection box from outgoing frame onto incoming frame
         .to(
-          outWin,
+          selState,
           {
-            x: "-105vw",
-            duration: 0.44,
+            x: toX,
+            duration: 0.34,
             ease: "power3.inOut",
+            onStart: () => {
+              fromLabel.classList.remove("is-selected");
+              toLabel.classList.add("is-selected");
+            },
           },
-          "slide"
+          0.56
         )
-        .to(
-          pageContainer,
-          {
-            x: 0,
-            duration: 0.44,
-            ease: "power3.inOut",
-          },
-          "slide"
-        )
-        // Beat 4: scale incoming window back up to full screen
-        .to(pageContainer, {
-          scale: 1,
-          borderRadius: 0,
-          duration: 0.28,
-          ease: "power3.out",
-        });
+        // Zoom smoothly INTO destination frame to fill viewport
+        .to(cam, { z: 0, zr: 0, fx: toX + W / 2, fy: H / 2, duration: 0.52, ease: "power3.inOut" }, 1.06)
+        .to(selState, { opacity: 0, duration: 0.18, ease: "power1.in" }, 1.08);
     });
   } catch (_) {
-    document.querySelectorAll(".win-switch-outgoing").forEach((el) => el.remove());
+    document.querySelectorAll(".figma-canvas-overlay").forEach((el) => el.remove());
     document.body.classList.remove("is-window-switching");
     try {
       sessionStorage.setItem("hanniel404btw_skip_loader", "1");

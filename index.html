@@ -58,7 +58,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Nunito:wght@500;600;700&family=Patrick+Hand&family=Reenie+Beanie&family=Syne:wght@600;700&family=UnifrakturMaguntia&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700&family=Patrick+Hand&family=Reenie+Beanie&family=Syne:wght@600;700&family=UnifrakturMaguntia&display=swap"
       rel="stylesheet"
     />
     <link
@@ -123,17 +123,10 @@
             <div class="hero-fluid-canvas" id="hero-fluid-canvas" aria-hidden="true"></div>
             <div class="glyphs" id="hero-glyphs" aria-hidden="true"></div>
 
-            <!-- Live Canva/Figma Component Frame (no subagent cursors — your cursor runs the show) -->
+            <!-- Clean Hero Title (no selector box) -->
             <div class="hero-portfolio-head" id="hero-portfolio-head">
               <h1 class="hero-portfolio-word" aria-label="Portfolio 2026">
-                <span class="canva-sel-box is-hero-sel">
-                  <span class="canva-sel-tag" aria-hidden="true">◇ Component · Portfolio_2026</span>
-                  <i class="cs-c tl" aria-hidden="true"></i>
-                  <i class="cs-c tr" aria-hidden="true"></i>
-                  <i class="cs-c bl" aria-hidden="true"></i>
-                  <i class="cs-c br" aria-hidden="true"></i>
-                  <span class="hero-pf-text">Portfolio</span>
-                </span>
+                <span class="hero-pf-text">Portfolio</span>
                 <span class="hero-pf-year">2026</span>
               </h1>
             </div>
@@ -179,7 +172,7 @@
               <div class="hero-center-intro intro-part1" id="intro-part1" aria-hidden="true">
                 <div class="wrap">
                   <h2 class="dj-bio hero-bio intro-part1-bio">
-                    <span class="ln lit">
+                    <span class="ln lit intro1-m-ln">
                       <span class="intro-sweep-txt">Hi,</span>
                       <img src="assets/Slightly Smiling Face.gif" class="intro1-smiley-gif" alt="" aria-hidden="true" />
                       <span class="intro-sweep-txt">I'm Hanniel</span>
@@ -187,26 +180,23 @@
                         <img src="assets/profile.png" alt="Hanniel" />
                       </span>
                     </span>
-                    <span class="ln lit">
-                      <span class="intro-sweep-txt">a Ghana-based</span>
-                      <span class="intro1-oval-accent oa-1" aria-hidden="true"></span>
-                      <span class="intro1-cc-wrap" id="intro1-cc-wrap">
-                        <span class="intro1-cc-box" id="intro1-cc-box" aria-hidden="true">
-                          <span class="intro1-cc-badge" id="intro1-cc-badge">Fill · Linear Gradient</span>
-                          <i class="cs-c tl"></i>
-                          <i class="cs-c tr"></i>
-                          <i class="cs-c bl"></i>
-                          <i class="cs-c br"></i>
-                        </span>
-                        <span class="intro1-creative-coder" id="intro1-creative-coder">creative coder</span>
-                      </span><span class="intro-sweep-txt">.</span>
-                    </span>
-                    <span class="ln lit">
-                      <span class="intro-sweep-txt">Turning</span>
-                      <span class="intro1-oval-accent oa-2" aria-hidden="true"></span>
-                      <span class="intro-sweep-txt">ideas into</span>
-                      <span class="intro1-oval-accent oa-3" aria-hidden="true"></span>
-                      <span class="intro-sweep-txt">living interfaces.</span>
+                    <span class="ln lit intro1-m-group">
+                      <span class="m-stack-ln">
+                        <span class="intro-sweep-txt">a Ghana-based</span>
+                        <span class="intro1-oval-accent oa-1" aria-hidden="true"></span>
+                      </span>
+                      <span class="m-stack-ln">
+                        <span class="intro1-cc-wrap" id="intro1-cc-wrap">
+                          <span class="intro1-cc-box" id="intro1-cc-box" aria-hidden="true">
+                            <span class="intro1-cc-badge" id="intro1-cc-badge">Fill · Linear Gradient</span>
+                            <i class="cs-c tl"></i>
+                            <i class="cs-c tr"></i>
+                            <i class="cs-c bl"></i>
+                            <i class="cs-c br"></i>
+                          </span>
+                          <span class="intro1-creative-coder" id="intro1-creative-coder">creative coder</span>
+                        </span><span class="intro-sweep-txt">.</span>
+                      </span>
                     </span>
                   </h2>
                 </div>
@@ -217,36 +207,45 @@
                 <div class="wrap">
                   <h2 class="dj-bio hero-bio" id="dj-bio">
                     <span class="ln lit intro2-ln1">
-                      <span class="intro-sweep-txt">I</span>
-                      <span class="ch1-pill ch1-action" id="ch1-action-pill" role="button" tabindex="0" aria-label="Cycle creative verb">
-                        <img class="ch1-emoji" src="assets/Paintbrush.png" alt="" />
-                        <span class="ch1-word-mask">
-                          <span class="ch1-word-inner" id="ch1-action-inner">create</span>
+                      <span class="m-stack-ln">
+                        <span class="intro-sweep-txt">I</span>
+                        <span class="ch1-pill ch1-action" id="ch1-action-pill" role="button" tabindex="0" aria-label="Cycle creative verb">
+                          <img class="ch1-emoji" src="assets/Paintbrush.png" alt="" />
+                          <span class="ch1-word-mask">
+                            <span class="ch1-word-inner" id="ch1-action-inner">create</span>
+                          </span>
                         </span>
+                        <span class="intro-sweep-txt">stuff</span>
                       </span>
-                      <span class="intro-sweep-txt">stuff that</span>
-                      <span class="ch1-neg-wrap" id="ch1-neg-wrap">
-                        <span class="ch1-neg intro-sweep-txt" id="ch1-neg">aren't</span>
+                      <span class="m-stack-ln">
+                        <span class="intro-sweep-txt">that</span>
+                        <span class="ch1-neg-wrap" id="ch1-neg-wrap">
+                          <span class="ch1-neg intro-sweep-txt" id="ch1-neg">aren't</span>
+                        </span>
                       </span>
                     </span>
                     <span class="ln lit intro2-ln2">
-                      <button type="button" class="ch1-pill ch1-toggle-boring" id="ch1-pill-boring" aria-pressed="false">
-                        <img class="ch1-emoji" src="assets/Face-Vomiting.gif" alt="" />
-                        <span class="ch1-word-mask">
-                          <span class="ch1-word-inner">boring</span>
-                        </span>
-                      </button>
-                      <span class="intro-sweep-txt">and</span>
-                      <span class="ch1-not-wrap" id="ch1-not-wrap">
-                        <span class="ch1-not intro-sweep-txt" id="ch1-not">not</span>
-                      </span>
-                      <span class="ch1-end-group">
-                        <button type="button" class="ch1-pill ch1-toggle-predictable" id="ch1-pill-predictable" aria-pressed="false">
-                          <img class="ch1-emoji" src="assets/Unamused Face.gif" alt="" />
+                      <span class="m-stack-ln">
+                        <button type="button" class="ch1-pill ch1-toggle-boring" id="ch1-pill-boring" aria-pressed="false">
+                          <img class="ch1-emoji" src="assets/Face-Vomiting.gif" alt="" />
                           <span class="ch1-word-mask">
-                            <span class="ch1-word-inner">predictable</span>
+                            <span class="ch1-word-inner">boring</span>
                           </span>
-                        </button><span class="intro-sweep-txt">.</span>
+                        </button>
+                        <span class="intro-sweep-txt">and</span>
+                      </span>
+                      <span class="m-stack-ln">
+                        <span class="ch1-not-wrap" id="ch1-not-wrap">
+                          <span class="ch1-not intro-sweep-txt" id="ch1-not">not</span>
+                        </span>
+                        <span class="ch1-end-group">
+                          <button type="button" class="ch1-pill ch1-toggle-predictable" id="ch1-pill-predictable" aria-pressed="false">
+                            <img class="ch1-emoji" src="assets/Unamused Face.gif" alt="" />
+                            <span class="ch1-word-mask">
+                              <span class="ch1-word-inner">predictable</span>
+                            </span>
+                          </button><span class="intro-sweep-txt">.</span>
+                        </span>
                       </span>
                     </span>
                   </h2>
@@ -390,12 +389,6 @@
                   <p style="margin-top:1rem;max-width:44ch;color:var(--ink-soft);font-size:0.98rem;line-height:1.65;">
                     I direct AI like any other tool, and it takes my work further than I could go alone. I use it to explore variants and ship faster, while every layout, frame, and final pixel stays under my direction.
                   </p>
-                  <div class="ai-intro-emojis" aria-hidden="true">
-                    <img src="assets/Brain.gif" alt="" />
-                    <img src="assets/Magic Wand.gif" alt="" />
-                    <img src="assets/Clapper Board.gif" alt="" />
-                    <img src="assets/Artist Palette.gif" alt="" />
-                  </div>
                 </div>
 
                 <div class="ai-stance">
@@ -438,20 +431,20 @@
             </div>
           </section>
 
-          <!-- Pre-Footer Projects Hook CTA -->
-          <section class="pre-footer-cta" aria-label="Explore projects" data-bg="#f5f3ee">
-            <div class="cta-text-wrap">
-              <span class="paper-sticker" style="--rot:-2deg;margin-bottom:0.8rem;">next stop · the work</span>
-              <h2>
-                <img src="assets/Sparkles.png" class="cta-inline-gif" alt="" aria-hidden="true" />
-                Ready to see all of this in the wild?
-                <img src="assets/Camera with Flash.gif" class="cta-inline-gif" alt="" aria-hidden="true" />
+          <!-- Pre-Footer Projects Hook CTA (assembled live by 3-cursor Figma swarm on scroll) -->
+          <section class="pre-footer-cta" id="pre-footer-cta" aria-label="Explore projects" data-bg="#f5f3ee">
+            <div class="cta-text-wrap" id="cta-text-wrap">
+              <span class="paper-sticker" id="cta-sticker" style="--rot:-2deg;margin-bottom:0.8rem;">next stop · the work</span>
+              <h2 id="cta-headline">
+                <img src="assets/Sparkles.png" class="cta-inline-gif" id="cta-gif-1" alt="" aria-hidden="true" />
+                <span id="cta-headline-txt">Curious what all this turns into?</span>
+                <img src="assets/Camera with Flash.gif" class="cta-inline-gif" id="cta-gif-2" alt="" aria-hidden="true" />
               </h2>
             </div>
-            <a href="projects/" class="pre-footer-cta-btn">
-              <span>Explore my projects</span>
-              <span aria-hidden="true">→</span>
-              <img src="assets/Eyes.gif" class="cta-btn-eyes" alt="" aria-hidden="true" />
+            <a href="projects/" class="pre-footer-cta-btn" id="cta-action-btn">
+              <span id="cta-btn-label">Explore my projects</span>
+              <span aria-hidden="true" id="cta-btn-arrow">→</span>
+              <img src="assets/Eyes.gif" class="cta-btn-eyes" id="cta-btn-eyes" alt="" aria-hidden="true" />
             </a>
           </section>
 
@@ -460,6 +453,9 @@
             <div class="footer-community-head">
               <span>let's build something fun</span>
             </div>
+
+            <!-- Exact quentinbrivet.fr .now__card (Presence + Live Accra Clock + Figma Syncing status) -->
+            <div class="now__card-wrap" id="footer-now-wrap"></div>
 
             <div class="footer-capsules">
               <!-- deckerj-styled email pill: tapping opens Gmail compose; inner Copy button copies with black "Copied!" for 5s -->
@@ -522,6 +518,10 @@
               <a href="https://tiktok.com/@hanniel404btw" target="_blank" rel="noopener">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
                 <span>TikTok</span>
+              </a>
+              <a href="#linkedin" id="footer-linkedin-link" aria-label="LinkedIn (link coming soon)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM6.889 20.452H3.785V9h3.104v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
               </a>
             </div>
 

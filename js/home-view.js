@@ -5,6 +5,7 @@ import { initManyHats } from "./many-hats.js";
 import { initToolsWorkStage } from "./tools-work.js";
 import { initFooter } from "./footer.js";
 import { initFooterSwarm } from "./footer-swarm.js";
+import { initCtaSwarm } from "./cta-swarm.js";
 import { assetPath } from "./paths.js";
 
 export function mountHomeView(options = {}) {
@@ -70,6 +71,7 @@ export function mountHomeView(options = {}) {
   cleanups.push(initToolsWorkStage());
   cleanups.push(initFooter());
   cleanups.push(initFooterSwarm());
+  cleanups.push(initCtaSwarm());
 
   // 1. Hero Screen Card -> Fullscreen Expansion -> Centered Intro 1 -> Centered Intro 2 (zero scroll-up)
   (function initHeroAndCenteredIntros() {
@@ -211,8 +213,24 @@ export function mountHomeView(options = {}) {
             }
           }
 
+          // Sync Figma Fill popover fade-away with Intro Part 1 scroll exit (both up and down!)
+          const pop = document.querySelector(".figma-fill-popover");
+          if (pop) {
+            if (p >= 0.56 || p < 0.24) {
+              const exitT = p >= 0.56 ? Math.min(1, (p - 0.56) / 0.12) : Math.min(1, (0.24 - p) / 0.08);
+              const inv = Math.max(0, 1 - exitT);
+              pop.style.opacity = String(inv);
+              pop.style.transform = `scale(${(1 + exitT * 0.07).toFixed(3)})`;
+              pop.style.filter = `blur(${(exitT * 10).toFixed(1)}px)`;
+              if (exitT >= 0.98) {
+                window.dispatchEvent(new CustomEvent("hanniel:dismiss-cc-popover"));
+              }
+            }
+          }
+
           if (p >= 0.62 && !part2Swept) {
             part2Swept = true;
+            window.dispatchEvent(new CustomEvent("hanniel:dismiss-cc-popover"));
             sweepChars(part2);
             drawLoopArrow(document.getElementById("intro2-loop-note"));
           } else if (p < 0.54) {

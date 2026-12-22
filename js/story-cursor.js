@@ -737,8 +737,97 @@ export function initStoryCursor(options = {}) {
     }
   };
 
-  // Live "creative coder" edit choreography using Hanniel's own cursor (no subagents!)
+  // Live "creative coder" edit choreography using Hanniel's own cursor + authentic Figma UI3 Fill Popover
   let ccEditTimer = null;
+  let ccPopover = null;
+  let ccStepTimers = [];
+
+  function removeCcPopover() {
+    ccStepTimers.forEach((id) => clearTimeout(id));
+    ccStepTimers = [];
+    if (ccPopover) {
+      const el = ccPopover;
+      ccPopover = null;
+      gsap.to(el, { opacity: 0, scale: 0.92, y: 6, duration: 0.24, ease: "power2.in", onComplete: () => el.remove() });
+    }
+  }
+
+  function createFigmaFillPopover(anchorRect) {
+    removeCcPopover();
+    const pop = document.createElement("div");
+    pop.className = "figma-fill-popover";
+    pop.innerHTML = `
+      <div class="ffp-head">
+        <div class="ffp-tabs">
+          <span class="is-active">Custom</span>
+          <span>Libraries</span>
+        </div>
+        <span class="ffp-close" id="ffp-close-btn">✕</span>
+      </div>
+      <div class="ffp-modes">
+        <span class="ffp-mode is-active" id="ffp-mode-solid" title="Solid">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="3"/></svg>
+        </span>
+        <span class="ffp-mode" id="ffp-mode-grad" title="Gradient">
+          <svg viewBox="0 0 16 16"><defs><linearGradient id="ffpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#e64980"/></linearGradient></defs><rect x="2" y="2" width="12" height="12" rx="3" fill="url(#ffpG)"/></svg>
+        </span>
+        <span class="ffp-mode" title="Image">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="6" cy="6.2" r="1.1"/><path d="m2.5 11.5 3.3-3.1 2.7 2.4 2.3-2 2.7 2.7"/></svg>
+        </span>
+        <span class="ffp-mode" title="Video">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="m6.5 5.8 4 2.2-4 2.2z" fill="currentColor" stroke="none"/></svg>
+        </span>
+      </div>
+      <div class="ffp-type-row">
+        <span class="ffp-select" id="ffp-type-label">Solid ▾</span>
+        <span style="opacity:0.55;font-size:10px;" id="ffp-angle-label">Text Fill</span>
+      </div>
+      <div class="ffp-grad-wrap">
+        <div class="ffp-grad-bar" id="ffp-grad-bar">
+          <span class="ffp-stop is-active" id="ffp-stop-0" style="left:8%;background:#111111;"></span>
+          <span class="ffp-stop" id="ffp-stop-1" style="left:88%;background:#d0d4e0;"></span>
+        </div>
+      </div>
+      <div class="ffp-hex-row">
+        <span class="ffp-chip">Hex ▾</span>
+        <span class="ffp-chip" style="flex:1;">
+          <span class="ffp-swatch" id="ffp-swatch"></span>
+          <span id="ffp-hex-txt">#111111</span>
+        </span>
+        <span class="ffp-chip">100%</span>
+      </div>
+      <div class="ffp-swatches-foot">
+        <span class="ffp-dot" style="background:#3b5bdb;"></span>
+        <span class="ffp-dot" style="background:#7950f2;"></span>
+        <span class="ffp-dot" style="background:#e64980;"></span>
+        <span class="ffp-dot" style="background:#12b886;"></span>
+        <span class="ffp-dot" style="background:#111111;"></span>
+      </div>
+    `;
+    document.body.appendChild(pop);
+
+    // Position beside "creative coder" without going off-screen
+    const popW = 244;
+    const popH = pop.offsetHeight || 195;
+    let left = anchorRect.right + 18;
+    if (left + popW > window.innerWidth - 16) {
+      left = Math.max(16, anchorRect.left - popW - 18);
+    }
+    let top = anchorRect.top - 24;
+    top = Math.max(68, Math.min(window.innerHeight - popH - 20, top));
+
+    gsap.set(pop, { left, top, opacity: 0, scale: 0.9, y: 10 });
+    gsap.to(pop, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(1.6)" });
+    ccPopover = pop;
+    return pop;
+  }
+
+  function clickPulse() {
+    gsap.timeline()
+      .to(state, { scale: 0.78, duration: 0.11, ease: "power2.out" })
+      .to(state, { scale: 0.95, duration: 0.18, ease: "back.out(2)" });
+  }
+
   function runCreativeCoderEdit(active) {
     const ccText = document.getElementById("intro1-creative-coder");
     const ccBox = document.getElementById("intro1-cc-box");
@@ -746,6 +835,7 @@ export function initStoryCursor(options = {}) {
     if (!ccText || !ccBox) return;
 
     clearTimeout(ccEditTimer);
+    removeCcPopover();
 
     if (!active) {
       ccText.classList.remove("is-gradient");
@@ -754,28 +844,24 @@ export function initStoryCursor(options = {}) {
       return;
     }
 
-    // Start as plain normal text with no box
+    // Start as plain normal text with no box & no gradient
     ccText.classList.remove("is-gradient");
     gsap.set(ccBox, { opacity: 0, scale: 0.92 });
     if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
 
-    // Wait a beat for intro1 to fade into center, then glide Hanniel's cursor onto "creative coder"
     ccEditTimer = setTimeout(() => {
       if (!ccText.isConnected) return;
       const r = ccText.getBoundingClientRect();
       if (r.width === 0) return;
 
-      const targetX = r.left + r.width * 0.58;
-      const targetY = r.top + r.height * 0.56;
-
-      // Override activeSectionStop temporarily so our cursor goes right to "creative coder"
       const prevStop = activeSectionStop;
       activeSectionStop = null;
       setPointerMode("arrow");
 
+      // Step 1: Glide to "creative coder", click it, reveal selection box & Figma UI3 Fill popover
       gsap.to(state, {
-        ax: targetX,
-        ay: targetY,
+        ax: r.left + r.width * 0.56,
+        ay: r.top + r.height * 0.55,
         driftX: 0,
         driftY: 0,
         scale: 0.95,
@@ -783,32 +869,163 @@ export function initStoryCursor(options = {}) {
         duration: 0.85,
         ease: "power3.out",
         onComplete: () => {
-          // Click press!
-          gsap.timeline()
-            .to(state, { scale: 0.78, duration: 0.12, ease: "power2.out" })
-            .to(state, { scale: 0.95, duration: 0.2, ease: "back.out(2)" });
+          clickPulse();
+          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.6)" });
+          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.32, delay: 0.1 });
 
-          // Reveal selection box + badge
-          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.6)" });
-          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.36, delay: 0.12, ease: "power2.out" });
+          const t1 = setTimeout(() => {
+            if (!ccText.isConnected) return;
+            const pop = createFigmaFillPopover(r);
+            const solidTab = pop.querySelector("#ffp-mode-solid");
+            const gradTab = pop.querySelector("#ffp-mode-grad");
+            const typeLabel = pop.querySelector("#ffp-type-label");
+            const angleLabel = pop.querySelector("#ffp-angle-label");
+            const gradBar = pop.querySelector("#ffp-grad-bar");
+            const swatch = pop.querySelector("#ffp-swatch");
+            const hexTxt = pop.querySelector("#ffp-hex-txt");
+            const closeBtn = pop.querySelector("#ffp-close-btn");
+            const stop0 = pop.querySelector("#ffp-stop-0");
+            const stop1 = pop.querySelector("#ffp-stop-1");
 
-          // Transform text into animated gradient after a readable pause
-          setTimeout(() => {
-            ccText.classList.add("is-gradient");
-            gsap.fromTo(ccText, { scale: 0.96 }, { scale: 1, duration: 0.42, ease: "back.out(1.8)" });
-            // Release back to normal stop tracking after showing it off
-            setTimeout(() => {
-              activeSectionStop = prevStop;
-              state.idleAmp = 0.28;
-            }, 1350);
-          }, 560);
+            const gradState = { c0: "#111111", c1: "#d0d4e0", p0: 8, p1: 88 };
+            const applyGradLive = () => {
+              const g = `linear-gradient(90deg, ${gradState.c0} ${Math.round(gradState.p0)}%, ${gradState.c1} ${Math.round(gradState.p1)}%)`;
+              gradBar.style.background = g;
+              ccText.style.backgroundImage = g;
+              ccText.style.backgroundSize = "100% 100%";
+              ccText.style.webkitBackgroundClip = "text";
+              ccText.style.backgroundClip = "text";
+              ccText.style.webkitTextFillColor = "transparent";
+              ccText.style.color = "transparent";
+            };
+
+            // Step 2: Glide inside popover to the Gradient fill mode button
+            const t2 = setTimeout(() => {
+              const gr = gradTab.getBoundingClientRect();
+              gsap.to(state, {
+                ax: gr.left + gr.width * 0.5,
+                ay: gr.top + gr.height * 0.5,
+                duration: 0.72,
+                ease: "power2.inOut",
+                onComplete: () => {
+                  clickPulse();
+                  solidTab.classList.remove("is-active");
+                  gradTab.classList.add("is-active");
+                  typeLabel.textContent = "Linear ▾";
+                  angleLabel.textContent = "90°";
+                  gradBar.classList.add("is-gradient-on");
+                  applyGradLive();
+
+                  // Step 3: Click first stop & pick its color (#3B5BDB)
+                  const t3 = setTimeout(() => {
+                    const s0r = stop0.getBoundingClientRect();
+                    gsap.to(state, {
+                      ax: s0r.left + s0r.width * 0.5,
+                      ay: s0r.top + s0r.height * 0.5,
+                      duration: 0.65,
+                      ease: "power2.inOut",
+                      onComplete: () => {
+                        clickPulse();
+                        stop0.classList.add("is-active");
+                        stop1.classList.remove("is-active");
+                        gradState.c0 = "#3b5bdb";
+                        stop0.style.background = gradState.c0;
+                        swatch.style.background = gradState.c0;
+                        hexTxt.textContent = "#3B5BDB";
+                        applyGradLive();
+
+                        // Step 4: Click second stop & pick its color (#E64980)
+                        const t4 = setTimeout(() => {
+                          const s1r = stop1.getBoundingClientRect();
+                          gsap.to(state, {
+                            ax: s1r.left + s1r.width * 0.5,
+                            ay: s1r.top + s1r.height * 0.5,
+                            duration: 0.68,
+                            ease: "power2.inOut",
+                            onComplete: () => {
+                              clickPulse();
+                              stop0.classList.remove("is-active");
+                              stop1.classList.add("is-active");
+                              gradState.c1 = "#e64980";
+                              stop1.style.background = gradState.c1;
+                              swatch.style.background = gradState.c1;
+                              hexTxt.textContent = "#E64980";
+                              applyGradLive();
+
+                              // Step 5: Drag second stop along the gradient bar (88% -> 54%)
+                              const t5 = setTimeout(() => {
+                                const barRect = gradBar.getBoundingClientRect();
+                                const targetStopX = barRect.left + barRect.width * 0.54;
+                                gsap.to(state, { scale: 0.8, duration: 0.1, ease: "power2.out" });
+                                gsap.to(gradState, {
+                                  p1: 54,
+                                  duration: 0.95,
+                                  ease: "power2.inOut",
+                                  onUpdate: () => {
+                                    stop1.style.left = `${gradState.p1}%`;
+                                    applyGradLive();
+                                    const curBar = gradBar.getBoundingClientRect();
+                                    state.ax = curBar.left + curBar.width * (gradState.p1 / 100);
+                                    state.ay = curBar.top + curBar.height * 0.5;
+                                  },
+                                  onComplete: () => {
+                                    gsap.to(state, { scale: 0.95, duration: 0.18, ease: "back.out(2)" });
+                                    angleLabel.textContent = "54%";
+
+                                    // Step 6: Close popover & engage animated shifting gradient
+                                    const t6 = setTimeout(() => {
+                                      const cr = closeBtn.getBoundingClientRect();
+                                      gsap.to(state, {
+                                        ax: cr.left + cr.width * 0.5,
+                                        ay: cr.top + cr.height * 0.5,
+                                        duration: 0.65,
+                                        ease: "power2.inOut",
+                                        onComplete: () => {
+                                          clickPulse();
+                                          closeBtn.classList.add("is-hit");
+                                          const t7 = setTimeout(() => {
+                                            removeCcPopover();
+                                            ccText.style.backgroundImage = "";
+                                            ccText.style.backgroundSize = "";
+                                            ccText.classList.add("is-gradient");
+                                            activeSectionStop = prevStop;
+                                            state.idleAmp = 0.28;
+                                          }, 280);
+                                          ccStepTimers.push(t7);
+                                        },
+                                      });
+                                    }, 650);
+                                    ccStepTimers.push(t6);
+                                  },
+                                });
+                              }, 520);
+                              ccStepTimers.push(t5);
+                            },
+                          });
+                        }, 620);
+                        ccStepTimers.push(t4);
+                      },
+                    });
+                  }, 580);
+                  ccStepTimers.push(t3);
+                },
+              });
+            }, 460);
+            ccStepTimers.push(t2);
+          }, 420);
+          ccStepTimers.push(t1);
         },
       });
-    }, 820);
+    }, 780);
   }
 
   window.addEventListener("hanniel:edit-creative-coder", (e) => {
     runCreativeCoderEdit(Boolean(e.detail && e.detail.active));
+  });
+
+  window.addEventListener("hanniel:dismiss-cc-popover", () => {
+    clearTimeout(ccEditTimer);
+    removeCcPopover();
   });
 
   window.addEventListener("hanniel:ch1-state", (e) => {

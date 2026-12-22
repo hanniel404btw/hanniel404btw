@@ -305,7 +305,7 @@ export function initFooterSwarm() {
 
     scheduleTextStyleStep(fwHanniel, "Text · hanniel", "Font → Display Bold", 3.05);
     scheduleTextStyleStep(fw404, "Text · 404", "Fill → Cobalt #3B5BDB", 4.95);
-    scheduleTextStyleStep(fwBtw, "Text · btw", "Font → Instrument Serif", 6.85);
+    scheduleTextStyleStep(fwBtw, "Text · btw", "Font → Handwriting", 6.85);
 
     // ---------------------------------------------------------
     // CLONE 2: Drag & reposition emoji stickers (slower)
@@ -425,11 +425,12 @@ export function initFooterSwarm() {
       .to({}, { duration: 0.8 }, endAt);
   }
 
-  // Trigger automatically once when scrolling into the footer
+  // Wait until the footer wordmark is actually near the center of the screen
+  // so it never fires while the user is still watching the CTA above
   const st = ScrollTrigger.create({
-    trigger: footer,
+    trigger: wordmark,
     scroller: scroller || window,
-    start: "top 72%",
+    start: "top 68%",
     once: true,
     onEnter: () => {
       if (!hasPlayedOnce) runSwarm();

@@ -199,6 +199,7 @@ export function initToolsWorkStage() {
       },
       onComplete: () => {
         isTransitioningPack = false;
+        runAutoLayoutSwarmOnce();
       },
     });
 
@@ -217,6 +218,84 @@ export function initToolsWorkStage() {
         },
       });
     }
+  }
+
+  let autoLayoutPlayed = false;
+  function runAutoLayoutSwarmOnce() {
+    if (autoLayoutPlayed) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ovals = Array.from(stage.querySelectorAll(".wl-b.is-oval"));
+    // Snap two MIDDLE pills (Canva & Firebase) instead of the top row
+    const p1 = ovals[2] || ovals[0];
+    const p2 = ovals[3] || ovals[1];
+    if (!p1 || !p2) return;
+    autoLayoutPlayed = true;
+
+    const cursor = document.createElement("div");
+    cursor.className = "clone-cursor";
+    cursor.style.zIndex = "965";
+    cursor.style.setProperty("--cc-bg", "#E64980");
+    cursor.innerHTML = `
+      <svg viewBox="-6 -6 42 46" aria-hidden="true">
+        <path d="M 4 3.5 C 4 2 5.4 1.3 6.8 2.1 L 28.5 15.2 C 30 16.1 29.8 18.4 28 19 L 17.5 22.3 C 15.6 22.9 14.3 24.1 13.4 25.9 L 8.8 34.4 C 7.9 36.1 5.4 35.8 5 33.9 L 4 5 Z" fill="#E64980" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" style="paint-order: stroke fill;"/>
+      </svg>
+      <span class="clone-cursor-pill">auto-layout</span>
+    `;
+    document.body.appendChild(cursor);
+
+    const gapBar = document.createElement("div");
+    gapBar.className = "live-sel-box is-pink";
+    gapBar.style.cssText = "border-style:dashed;background:rgba(230,73,128,0.16);opacity:0;z-index:940;";
+    gapBar.innerHTML = `<span class="live-sel-tag" style="background:#e64980;">gap · 16px</span>`;
+    document.body.appendChild(gapBar);
+
+    const placeGapAndCursor = () => {
+      const a = p1.getBoundingClientRect();
+      const b = p2.getBoundingClientRect();
+      const left = Math.min(a.right, b.left);
+      const w = Math.max(4, Math.abs(b.left - a.right));
+      const top = Math.min(a.top, b.top);
+      const h = Math.max(a.height, b.height);
+      gapBar.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+      gapBar.style.width = `${Math.round(w)}px`;
+      gapBar.style.height = `${Math.round(h)}px`;
+      return { cx: left + w / 2, cy: top + h / 2 };
+    };
+
+    const r1 = p1.getBoundingClientRect();
+    const r2 = p2.getBoundingClientRect();
+    const midX = (r1.right + r2.left) / 2;
+    const midY = (r1.top + r2.top) / 2 + r1.height * 0.5;
+    const shift1 = midX - 8 - r1.right;
+    const shift2 = midX + 8 - r2.left;
+
+    gsap.set(cursor, { x: window.innerWidth * 0.5, y: Math.max(60, r1.top - 50), opacity: 1, scale: 0.85 });
+    const tl = gsap.timeline({
+      onComplete: () => {
+        cursor.remove();
+        gapBar.remove();
+      },
+    });
+
+    tl.to(cursor, { x: midX, y: midY, scale: 1, duration: 0.62, ease: "power3.inOut" }, 0)
+      .to(
+        [p1, p2],
+        {
+          x: (i) => (i === 0 ? shift1 : shift2),
+          duration: 0.82,
+          ease: "power3.inOut",
+          onUpdate: () => {
+            const c = placeGapAndCursor();
+            gsap.set(cursor, { x: c.cx, y: c.cy });
+          },
+        },
+        0.55
+      )
+      .to(gapBar, { opacity: 1, duration: 0.25 }, 0.72)
+      .to({}, { duration: 1.55, onUpdate: placeGapAndCursor })
+      .to(gapBar, { opacity: 0, duration: 0.24 })
+      .to([p1, p2], { x: 0, duration: 0.72, ease: "elastic.out(1, 0.55)" }, "<0.08")
+      .to(cursor, { opacity: 0, scale: 0.78, duration: 0.3 }, "-=0.25");
   }
 
   function packIntoBrain() {
