@@ -184,7 +184,7 @@ export function mountHomeView(options = {}) {
             gsap.fromTo(
               part1.querySelectorAll(".intro1-oval-accent"),
               { width: 0, opacity: 0 },
-              { width: "1.65em", opacity: 1, duration: 0.5, stagger: 0.08, ease: "back.out(1.5)" }
+              { width: "1.9em", opacity: 1, duration: 0.5, stagger: 0.08, ease: "back.out(1.5)" }
             );
             // Trigger "creative coder" live selection + animated gradient edit sequence
             window.dispatchEvent(new CustomEvent("hanniel:edit-creative-coder", { detail: { active: true } }));
@@ -340,6 +340,138 @@ export function mountHomeView(options = {}) {
         onEnter: () => drawLoopArrow(note),
       });
     });
+
+    // Physics cloth-wave Ghana flag inside the rigid oval pill (with hover gust + pointer ripple)
+    const ghanaPill = document.getElementById("intro1-ghana-pill");
+    const ghanaCanvas = document.getElementById("ghana-flag-canvas");
+    if (ghanaPill && ghanaCanvas) {
+      const ctx = ghanaCanvas.getContext("2d");
+      const W = 180;
+      const H = 100;
+      ghanaCanvas.width = W;
+      ghanaCanvas.height = H;
+
+      // Pre-render crisp Ghana flag texture (Red, Gold, Green + 5-point Black Star)
+      const tex = document.createElement("canvas");
+      tex.width = W;
+      tex.height = H;
+      const tctx = tex.getContext("2d");
+      const stripeH = H / 3;
+      tctx.fillStyle = "#CE1126";
+      tctx.fillRect(0, 0, W, stripeH + 1);
+      tctx.fillStyle = "#FCD116";
+      tctx.fillRect(0, stripeH, W, stripeH + 1);
+      tctx.fillStyle = "#006B3F";
+      tctx.fillRect(0, stripeH * 2, W, stripeH + 1);
+
+      // Centered 5-point Black Star
+      const cx = W / 2;
+      const cy = H / 2;
+      const outerR = stripeH * 0.44;
+      const innerR = outerR * 0.39;
+      tctx.fillStyle = "#000000";
+      tctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const px = cx + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * r;
+        if (i === 0) tctx.moveTo(px, py);
+        else tctx.lineTo(px, py);
+      }
+      tctx.closePath();
+      tctx.fill();
+
+      let phase = 0;
+      let hovering = false;
+      let gust = 0;
+      let targetGust = 0;
+      let pointerU = 0.5;
+      let rippleAmp = 0;
+      let ripplePhase = 0;
+      let rafId = 0;
+      let active = true;
+
+      const onEnter = () => {
+        hovering = true;
+        targetGust = 1;
+        rippleAmp = 1;
+      };
+      const onMove = (e) => {
+        const r = ghanaPill.getBoundingClientRect();
+        if (r.width > 0) pointerU = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        rippleAmp = Math.min(1.25, rippleAmp + 0.14);
+      };
+      const onLeave = () => {
+        hovering = false;
+        targetGust = 0;
+      };
+
+      ghanaPill.addEventListener("pointerenter", onEnter);
+      ghanaPill.addEventListener("pointermove", onMove);
+      ghanaPill.addEventListener("pointerleave", onLeave);
+      ghanaPill.addEventListener("click", () => {
+        rippleAmp = 1.5;
+      });
+
+      function renderFlag() {
+        if (!active || !ghanaCanvas.isConnected) return;
+        rafId = requestAnimationFrame(renderFlag);
+
+        // Skip drawing while Intro Part 1 is hidden to save battery
+        if (part1 && parseFloat(getComputedStyle(part1).opacity) < 0.04) return;
+
+        gust += (targetGust - gust) * 0.08;
+        rippleAmp *= 0.94;
+        phase += 0.065 + gust * 0.075;
+        ripplePhase += 0.18;
+
+        const baseAmp = 5.2 + gust * 4.4;
+        const padY = 12;
+
+        ctx.clearRect(0, 0, W, H);
+        // Overscan fill so wave troughs never expose blank corners
+        ctx.fillStyle = "#CE1126";
+        ctx.fillRect(0, 0, W, H * 0.4);
+        ctx.fillStyle = "#006B3F";
+        ctx.fillRect(0, H * 0.6, W, H * 0.4);
+
+        const sliceW = 4;
+        for (let x = 0; x < W; x += sliceW) {
+          const u = x / W;
+          // Cloth anchored slightly more on left, freer flutter toward right
+          const pin = 0.35 + 0.65 * u;
+          const primary = Math.sin(u * Math.PI * 2.6 - phase);
+          const secondary = Math.sin(u * Math.PI * 5.2 - phase * 1.45) * 0.28;
+          const dist = Math.abs(u - pointerU);
+          const ripple = Math.exp(-dist * 7) * Math.sin(dist * 24 - ripplePhase) * rippleAmp * 5.5;
+
+          const dy = (primary + secondary) * baseAmp * pin + ripple;
+          // Slope derivative for realistic cloth fold lighting/shading
+          const slope = Math.cos(u * Math.PI * 2.6 - phase) * pin;
+
+          ctx.drawImage(tex, x, 0, sliceW, H, x, dy - padY * 0.25, sliceW, H + padY * 0.5);
+
+          // Specular highlight on wave crest, soft shadow in trough
+          if (slope > 0.05) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${(slope * (0.22 + gust * 0.12)).toFixed(3)})`;
+            ctx.fillRect(x, 0, sliceW, H);
+          } else if (slope < -0.05) {
+            ctx.fillStyle = `rgba(0, 0, 0, ${(-slope * (0.24 + gust * 0.1)).toFixed(3)})`;
+            ctx.fillRect(x, 0, sliceW, H);
+          }
+        }
+      }
+      rafId = requestAnimationFrame(renderFlag);
+
+      cleanups.push(() => {
+        active = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        ghanaPill.removeEventListener("pointerenter", onEnter);
+        ghanaPill.removeEventListener("pointermove", onMove);
+        ghanaPill.removeEventListener("pointerleave", onLeave);
+      });
+    }
   })();
 
   // 2. Hero 3D Parallax Floating Texts (paused when offscreen)

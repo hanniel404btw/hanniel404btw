@@ -53,11 +53,7 @@ export function initTaskbar(activeId = "home", options = {}) {
         aria-label="Home"
         ${activeId === "projects" ? "" : 'style="display:none;"'}
       >
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5"/>
-          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/>
-          <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
-        </svg>
+        <img class="tb-app-img" src="${assetPath("assets/home.svg")}" alt="" aria-hidden="true" />
         <span class="tb-tooltip" role="tooltip">Home</span>
       </a>
     `,

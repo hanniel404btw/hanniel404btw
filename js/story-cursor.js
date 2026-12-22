@@ -237,8 +237,18 @@ export function initStoryCursor(options = {}) {
       }
     }
 
-    const targetX = state.ax + state.driftX + microX + avoidX;
-    const targetY = state.ay + state.driftY + microY + avoidY;
+    const targetX = state.ax + (ccEditActive ? 0 : state.driftX + microX + avoidX);
+    const targetY = state.ay + (ccEditActive ? 0 : state.driftY + microY + avoidY);
+
+    if (ccEditActive) {
+      // Pixel-lock arrow tip directly to state.ax/ay (offset -6,-5 for SVG arrow tip M 4 3.5 in viewBox -6 -6)
+      curX = targetX;
+      curY = targetY;
+      gsap.set(pointer, { x: curX - 6, y: curY - 5, scale: state.scale });
+      gsap.set(follower, { x: curX + 24, y: curY + 22, scale: state.scale });
+      requestAnimationFrame(tick);
+      return;
+    }
 
     curX += (targetX - curX) * 0.12;
     curY += (targetY - curY) * 0.12;
@@ -413,8 +423,8 @@ export function initStoryCursor(options = {}) {
 
       collapseTimer = setTimeout(() => {
         if (currentBubble === newBubble) collapseCurrentBubble();
-      }, 5000);
-    }, 1050);
+      }, 4200);
+    }, 280);
 
     return true;
   }
@@ -498,66 +508,34 @@ export function initStoryCursor(options = {}) {
     if (introPlayed) return;
     introPlayed = true;
     wakeUp();
-    introLockActive = true;
-    document.body.classList.add("is-hero-intro-locking");
-    if (scroller) scroller.scrollTop = 0;
-    if (window.hannielLenis) window.hannielLenis.stop();
-    window.addEventListener("wheel", blockIntroScroll, { passive: false });
-    window.addEventListener("touchmove", blockIntroScroll, { passive: false });
-    window.addEventListener("keydown", blockIntroScroll, { passive: false });
+    introLockActive = false;
+    document.body.classList.remove("is-hero-intro-locking");
+    if (window.hannielLenis) window.hannielLenis.start();
 
     const isMobile = window.innerWidth < 720;
     const cx = window.innerWidth * (isMobile ? 0.28 : 0.42);
     const cy = window.innerHeight * 0.48;
     const heroScale = isMobile ? 1.0 : 1.18;
 
-    state.ax = -140;
+    state.ax = -120;
     state.ay = cy;
-    curX = -140;
+    curX = -120;
     curY = cy;
-    followX = -110;
+    followX = -90;
     followY = cy + 24;
 
-    const intro = gsap.timeline();
-    intro
+    gsap
+      .timeline()
       .set([pointer, follower], { opacity: 1 })
       .to(state, {
         ax: cx,
         ay: cy,
         scale: heroScale,
-        duration: 1.25,
+        idleAmp: 1,
+        duration: 0.9,
         ease: "power3.out",
       })
-      .call(() => {
-        setPointerMode("wave");
-        gsap.fromTo(
-          handSvg,
-          { rotation: -22 },
-          { rotation: 24, duration: 0.14, yoyo: true, repeat: 8, ease: "sine.inOut" }
-        );
-        say("Hi, I'm Hanniel", true, true);
-      })
-      .to({}, { duration: 2.8 })
-      .call(() => {
-        setPointerMode("arrow");
-        say("I'm a **digital creator**", false, true);
-      })
-      .to({}, { duration: 2.8 })
-      .call(() => {
-        say("and this is my website", false, true);
-      })
-      .to({}, { duration: 2.6 })
-      .call(() => {
-        say("scroll when you're ready", false, true);
-        introLockActive = false;
-        document.body.classList.remove("is-hero-intro-locking");
-        if (window.hannielLenis) window.hannielLenis.start();
-        window.removeEventListener("wheel", blockIntroScroll);
-        window.removeEventListener("touchmove", blockIntroScroll);
-        window.removeEventListener("keydown", blockIntroScroll);
-      })
-      .to(scrollPrompt, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, "+=0.6")
-      .to(state, { idleAmp: 1, duration: 0.9, ease: "power2.out" }, "+=0.1");
+      .to(scrollPrompt, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.45");
   }
 
   window.addEventListener("hanniel:loader-done", playHeroIntro);
@@ -589,17 +567,6 @@ export function initStoryCursor(options = {}) {
       pointer: "arrow",
       text: "back at the top, still looking around?",
       smiley: false,
-    },
-    {
-      trigger: "#hero-track",
-      start: "23% top",
-      end: "41% top",
-      targetSelector: "#intro1-avatar-pill",
-      scale: () => 0.95,
-      idle: 0.25,
-      pointer: "point",
-      text: "that's me, keep scrolling!",
-      smiley: true,
     },
     {
       trigger: "#hero-track",
@@ -660,9 +627,10 @@ export function initStoryCursor(options = {}) {
 
   let stepAsideTimer = null;
   let storyTriggers = [];
+  let ccEditActive = false;
 
   function activateStop(stop, idx) {
-    if (!introPlayed || menuOpen) return;
+    if (!introPlayed || menuOpen || ccEditActive) return;
     wakeUp();
     clearTimeout(stepAsideTimer);
     if (idx > 0) hasLeftHero = true;
@@ -743,6 +711,7 @@ export function initStoryCursor(options = {}) {
   let ccStepTimers = [];
 
   function removeCcPopover() {
+    ccEditActive = false;
     ccStepTimers.forEach((id) => clearTimeout(id));
     ccStepTimers = [];
     if (ccPopover) {
@@ -828,6 +797,16 @@ export function initStoryCursor(options = {}) {
       .to(state, { scale: 0.95, duration: 0.18, ease: "back.out(2)" });
   }
 
+  function resetCcTextStyle(el) {
+    el.classList.remove("is-gradient");
+    el.style.backgroundImage = "";
+    el.style.backgroundSize = "";
+    el.style.webkitBackgroundClip = "";
+    el.style.backgroundClip = "";
+    el.style.webkitTextFillColor = "";
+    el.style.color = "";
+  }
+
   function runCreativeCoderEdit(active) {
     const ccText = document.getElementById("intro1-creative-coder");
     const ccBox = document.getElementById("intro1-cc-box");
@@ -838,14 +817,16 @@ export function initStoryCursor(options = {}) {
     removeCcPopover();
 
     if (!active) {
-      ccText.classList.remove("is-gradient");
+      resetCcTextStyle(ccText);
       gsap.set(ccBox, { opacity: 0, scale: 0.92 });
       if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
       return;
     }
 
-    // Start as plain normal text with no box & no gradient
-    ccText.classList.remove("is-gradient");
+    // Start as plain normal text with no box & no gradient; dismiss any hanging typing bubble immediately
+    clearTimeout(typingTimer);
+    collapseCurrentBubble();
+    resetCcTextStyle(ccText);
     gsap.set(ccBox, { opacity: 0, scale: 0.92 });
     if (ccBadge) gsap.set(ccBadge, { opacity: 0, y: 4 });
 
@@ -854,9 +835,19 @@ export function initStoryCursor(options = {}) {
       const r = ccText.getBoundingClientRect();
       if (r.width === 0) return;
 
+      clearTimeout(typingTimer);
+      collapseCurrentBubble();
+      ccEditActive = true;
       const prevStop = activeSectionStop;
       activeSectionStop = null;
       setPointerMode("arrow");
+
+      const syncPointerNow = () => {
+        curX = state.ax;
+        curY = state.ay;
+        gsap.set(pointer, { x: curX - 6, y: curY - 5, scale: state.scale });
+        gsap.set(follower, { x: curX + 24, y: curY + 22, scale: state.scale });
+      };
 
       // Step 1: Glide to "creative coder", click it, reveal selection box & Figma UI3 Fill popover
       gsap.to(state, {
@@ -866,12 +857,14 @@ export function initStoryCursor(options = {}) {
         driftY: 0,
         scale: 0.95,
         idleAmp: 0,
-        duration: 0.85,
+        duration: 0.72,
         ease: "power3.out",
+        onUpdate: syncPointerNow,
         onComplete: () => {
+          syncPointerNow();
           clickPulse();
-          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.6)" });
-          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.32, delay: 0.1 });
+          gsap.to(ccBox, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.6)" });
+          if (ccBadge) gsap.to(ccBadge, { opacity: 1, y: 0, duration: 0.28, delay: 0.08 });
 
           const t1 = setTimeout(() => {
             if (!ccText.isConnected) return;
@@ -905,9 +898,11 @@ export function initStoryCursor(options = {}) {
               gsap.to(state, {
                 ax: gr.left + gr.width * 0.5,
                 ay: gr.top + gr.height * 0.5,
-                duration: 0.72,
+                duration: 0.65,
                 ease: "power2.inOut",
+                onUpdate: syncPointerNow,
                 onComplete: () => {
+                  syncPointerNow();
                   clickPulse();
                   solidTab.classList.remove("is-active");
                   gradTab.classList.add("is-active");
@@ -922,9 +917,11 @@ export function initStoryCursor(options = {}) {
                     gsap.to(state, {
                       ax: s0r.left + s0r.width * 0.5,
                       ay: s0r.top + s0r.height * 0.5,
-                      duration: 0.65,
+                      duration: 0.58,
                       ease: "power2.inOut",
+                      onUpdate: syncPointerNow,
                       onComplete: () => {
+                        syncPointerNow();
                         clickPulse();
                         stop0.classList.add("is-active");
                         stop1.classList.remove("is-active");
@@ -940,9 +937,11 @@ export function initStoryCursor(options = {}) {
                           gsap.to(state, {
                             ax: s1r.left + s1r.width * 0.5,
                             ay: s1r.top + s1r.height * 0.5,
-                            duration: 0.68,
+                            duration: 0.62,
                             ease: "power2.inOut",
+                            onUpdate: syncPointerNow,
                             onComplete: () => {
+                              syncPointerNow();
                               clickPulse();
                               stop0.classList.remove("is-active");
                               stop1.classList.add("is-active");
@@ -954,12 +953,10 @@ export function initStoryCursor(options = {}) {
 
                               // Step 5: Drag second stop along the gradient bar (88% -> 54%)
                               const t5 = setTimeout(() => {
-                                const barRect = gradBar.getBoundingClientRect();
-                                const targetStopX = barRect.left + barRect.width * 0.54;
-                                gsap.to(state, { scale: 0.8, duration: 0.1, ease: "power2.out" });
+                                gsap.to(state, { scale: 0.8, duration: 0.1, ease: "power2.out", onUpdate: syncPointerNow });
                                 gsap.to(gradState, {
                                   p1: 54,
-                                  duration: 0.95,
+                                  duration: 0.9,
                                   ease: "power2.inOut",
                                   onUpdate: () => {
                                     stop1.style.left = `${gradState.p1}%`;
@@ -967,9 +964,10 @@ export function initStoryCursor(options = {}) {
                                     const curBar = gradBar.getBoundingClientRect();
                                     state.ax = curBar.left + curBar.width * (gradState.p1 / 100);
                                     state.ay = curBar.top + curBar.height * 0.5;
+                                    syncPointerNow();
                                   },
                                   onComplete: () => {
-                                    gsap.to(state, { scale: 0.95, duration: 0.18, ease: "back.out(2)" });
+                                    gsap.to(state, { scale: 0.95, duration: 0.16, ease: "back.out(2)", onUpdate: syncPointerNow });
                                     angleLabel.textContent = "54%";
 
                                     // Step 6: Close popover & engage animated shifting gradient
@@ -978,9 +976,11 @@ export function initStoryCursor(options = {}) {
                                       gsap.to(state, {
                                         ax: cr.left + cr.width * 0.5,
                                         ay: cr.top + cr.height * 0.5,
-                                        duration: 0.65,
+                                        duration: 0.58,
                                         ease: "power2.inOut",
+                                        onUpdate: syncPointerNow,
                                         onComplete: () => {
+                                          syncPointerNow();
                                           clickPulse();
                                           closeBtn.classList.add("is-hit");
                                           const t7 = setTimeout(() => {
@@ -990,27 +990,27 @@ export function initStoryCursor(options = {}) {
                                             ccText.classList.add("is-gradient");
                                             activeSectionStop = prevStop;
                                             state.idleAmp = 0.28;
-                                          }, 280);
+                                          }, 260);
                                           ccStepTimers.push(t7);
                                         },
                                       });
-                                    }, 650);
+                                    }, 580);
                                     ccStepTimers.push(t6);
                                   },
                                 });
-                              }, 520);
+                              }, 460);
                               ccStepTimers.push(t5);
                             },
                           });
-                        }, 620);
+                        }, 560);
                         ccStepTimers.push(t4);
                       },
                     });
-                  }, 580);
+                  }, 520);
                   ccStepTimers.push(t3);
                 },
               });
-            }, 460);
+            }, 400);
             ccStepTimers.push(t2);
           }, 420);
           ccStepTimers.push(t1);

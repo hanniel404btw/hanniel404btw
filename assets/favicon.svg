@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#111111" transform="translate(0 3)"/>
+  <rect x="4" y="3" width="56" height="56" rx="16" fill="#F5F3EE" stroke="#111111" stroke-width="3.5"/>
+  <!-- Iconic 404 Face -->
+  <g stroke="#111111" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Left 4 -->
+    <polyline points="17,18 11,33 22,33"/>
+    <line x1="19.5" y1="33" x2="19.5" y2="39"/>
+    <!-- Center 0 -->
+    <rect x="27.5" y="18" width="9" height="21" rx="4.5" stroke="#3B5BDB"/>
+    <!-- Right 4 -->
+    <polyline points="47,18 41,33 52,33"/>
+    <line x1="49.5" y1="33" x2="49.5" y2="39"/>
+    <!-- Smile -->
+    <path d="M21 47 C26 43 38 43 43 47" stroke="#111111" stroke-width="3.8"/>
+  </g>
+</svg>

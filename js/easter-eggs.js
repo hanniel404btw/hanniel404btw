@@ -107,11 +107,13 @@ export function initEasterEggs() {
     entry.closing = true;
     if (entry.rafId) cancelAnimationFrame(entry.rafId);
     if (entry.cleanupNow) entry.cleanupNow();
+    if (entry.aboutTimer) clearTimeout(entry.aboutTimer);
+    if (entry.aboutSync) gsap.ticker.remove(entry.aboutSync);
     if (entry.aboutTl) {
       entry.aboutTl.kill();
       entry.aboutTl = null;
-      document.querySelectorAll(".is-about-layer").forEach((el) => el.remove());
     }
+    document.querySelectorAll(".is-about-layer").forEach((el) => el.remove());
     setTaskbarOpenIndicator(id, false);
 
     const { dx, dy } = computeIconDeltaFromCenter(id, entry.sourceEl);
@@ -147,11 +149,18 @@ export function initEasterEggs() {
     if (id === "dvd") {
       win.innerHTML = `
         <div class="egg-win-bar">
-          <span class="egg-win-title">bouncing 404.exe</span>
+          <span class="egg-win-title">404.dvd</span>
           <button type="button" class="egg-win-close" aria-label="Close">✕</button>
         </div>
         <div class="dvd-stage" id="dvd-stage">
-          <div class="dvd-logo" id="dvd-logo">hanniel<span>404</span>btw</div>
+          <div class="dvd-logo" id="dvd-logo" aria-label="404 DVD logo">
+            <svg class="dvd-logo-svg" viewBox="0 0 132 68" fill="currentColor" aria-hidden="true">
+              <text x="66" y="39" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-style="italic" font-weight="900" font-size="44" letter-spacing="-1.5" transform="skewX(-10) translate(8, 0)">404</text>
+              <ellipse cx="66" cy="53" rx="54" ry="9.5" />
+              <ellipse cx="66" cy="53" rx="14" ry="3.1" fill="#111111" />
+              <text x="66" y="66" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="8.5" letter-spacing="4.2">VIDEO</text>
+            </svg>
+          </div>
           <div class="dvd-hits" id="dvd-hits">corner hits: 0</div>
         </div>
       `;
@@ -165,10 +174,14 @@ export function initEasterEggs() {
           <div class="wb-group">
             <span class="wb-label">your cursor color</span>
             <div class="wb-swatches">
-              <button type="button" class="wb-swatch" data-color="#3B5BDB" style="background:#3B5BDB;"></button>
-              <button type="button" class="wb-swatch" data-color="#12B886" style="background:#12B886;"></button>
-              <button type="button" class="wb-swatch" data-color="#7950F2" style="background:#7950F2;"></button>
-              <button type="button" class="wb-swatch" data-color="#111111" style="background:#111111;"></button>
+              <button type="button" class="wb-swatch" data-color="#3B5BDB" style="background:#3B5BDB;" aria-label="Cobalt blue"></button>
+              <button type="button" class="wb-swatch" data-color="#12B886" style="background:#12B886;" aria-label="Mint green"></button>
+              <button type="button" class="wb-swatch" data-color="#7950F2" style="background:#7950F2;" aria-label="Violet"></button>
+              <button type="button" class="wb-swatch" data-color="#111111" style="background:#111111;" aria-label="Ink black"></button>
+              <label class="wb-color-picker" title="Pick any custom cursor color">
+                <input type="color" id="wb-color-input" value="#3B5BDB" aria-label="Custom cursor color picker" />
+                <span>+</span>
+              </label>
             </div>
           </div>
           <div class="wb-group">
@@ -294,7 +307,17 @@ export function initEasterEggs() {
     bar.addEventListener("pointerup", endWinDrag);
     bar.addEventListener("pointercancel", endWinDrag);
 
-    win.querySelector(".egg-win-close").addEventListener("click", () => closeEggWindow(id));
+    const closeBtn = win.querySelector(".egg-win-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      closeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeEggWindow(id);
+      });
+    }
 
     if (id === "dvd") {
       const stage = win.querySelector("#dvd-stage");
@@ -345,11 +368,24 @@ export function initEasterEggs() {
     }
 
     if (id === "wardrobe") {
+      const colorInput = win.querySelector("#wb-color-input");
+      const pickerLabel = win.querySelector(".wb-color-picker");
       win.querySelectorAll(".wb-swatch").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.documentElement.style.setProperty("--user-cursor-fill", btn.dataset.color);
+          if (colorInput) colorInput.value = btn.dataset.color;
+          if (pickerLabel) pickerLabel.style.background = "";
         });
       });
+
+      if (colorInput) {
+        const curFill = getComputedStyle(document.documentElement).getPropertyValue("--user-cursor-fill").trim();
+        if (/^#[0-9a-f]{6}$/i.test(curFill)) colorInput.value = curFill;
+        colorInput.addEventListener("input", () => {
+          document.documentElement.style.setProperty("--user-cursor-fill", colorInput.value);
+          if (pickerLabel) pickerLabel.style.background = colorInput.value;
+        });
+      }
 
       win.querySelectorAll(".wb-hat-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -461,7 +497,7 @@ export function initEasterEggs() {
           };
         };
 
-        setTimeout(() => {
+        entry.aboutTimer = setTimeout(() => {
           if (!win.isConnected || entry.closing) return;
           const wr = win.getBoundingClientRect();
           const c1 = makeAboutClone("about · 1", "#3B5BDB");
@@ -474,6 +510,7 @@ export function initEasterEggs() {
             activeBoxes.forEach((b) => b.place());
             activeChips.forEach((ch) => ch.place());
           };
+          entry.aboutSync = syncAll;
           gsap.ticker.add(syncAll);
           gsap.set([c1, c2, c3], { x: wr.left + wr.width * 0.5, y: wr.top + wr.height * 0.5, opacity: 0 });
 
@@ -661,4 +698,10 @@ export function initEasterEggs() {
   });
 
   window.addEventListener("hanniel:open-about", () => openEggWindow("about"));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && openWindows.size > 0) {
+      const lastId = Array.from(openWindows.keys()).pop();
+      if (lastId) closeEggWindow(lastId);
+    }
+  });
 }

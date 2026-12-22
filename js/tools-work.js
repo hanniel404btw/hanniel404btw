@@ -17,7 +17,7 @@ export function initToolsWorkStage() {
     { name: "GitHub", img: assetPath("assets/logos/github.png"), pos: "left:6%;top:22%;", kr: "-6deg", d: "0.4s" },
     { name: "Vercel", img: assetPath("assets/logos/vercel.svg"), pos: "right:7%;top:24%;", kr: "5deg", d: "1.1s" },
     { name: "Netlify", img: assetPath("assets/logos/netlify.png"), pos: "left:8%;top:74%;", kr: "4deg", d: "1.9s" },
-    { name: "Claude", img: assetPath("assets/logos/claude.png"), pos: "right:8%;top:74%;", kr: "-5deg", d: "2.6s" },
+    { name: "Claude", img: assetPath("assets/logos/claude.svg"), pos: "right:8%;top:74%;", kr: "-5deg", d: "2.6s" },
     { name: "Antigravity", img: assetPath("assets/logos/antigravity.svg"), pos: "left:25%;top:85%;", kr: "6deg", d: "3.3s" },
     { name: "Dribbble", img: assetPath("assets/logos/dribbble.png"), pos: "right:25%;top:85%;", kr: "-4deg", d: "4.1s" },
   ];
@@ -30,8 +30,8 @@ export function initToolsWorkStage() {
       pos: "left:11%;top:8%;",
       kr: "-5deg",
       d: "0.0s",
-      level: "Daily Driver · 4+ yrs",
-      desc: "UI systems, interactive prototypes, component architecture, and layout exploration before writing production code.",
+      level: "1 yr · UI & Prototypes",
+      desc: "UI wireframes, interactive prototypes, and layout exploration before jumping into code.",
     },
     {
       slug: "gsap",
@@ -50,8 +50,8 @@ export function initToolsWorkStage() {
       pos: "left:3%;top:37%;",
       kr: "4deg",
       d: "1.5s",
-      level: "Daily Driver · Brand & Visuals",
-      desc: "Rapid brand decks, social visuals, moodboards, and graphic compositions when speed and presentation matter.",
+      level: "Go-To Weapon · 2 yrs",
+      desc: "My strongest visual design tool — brand identities, pitch decks, social graphics, and sharp visual compositions shipped fast.",
     },
     {
       slug: "firebase",
@@ -341,11 +341,7 @@ export function initToolsWorkStage() {
     if (isPacked) {
       explodeFromBrain();
     } else {
-      gsap.fromTo(
-        brainEl,
-        { scale: 0.88, rotate: -7 },
-        { scale: 1, rotate: 0, duration: 0.55, ease: "elastic.out(1, 0.45)" }
-      );
+      packIntoBrain();
     }
   });
 
@@ -538,7 +534,52 @@ export function initToolsWorkStage() {
     }
   }
 
+  // Quentin-style cursor parallax shift across all skills pills & circles inside the stage
+  let pTargetX = 0;
+  let pTargetY = 0;
+  let pCurX = 0;
+  let pCurY = 0;
+  let parallaxRaf = 0;
+  let autoLayoutBusy = false;
+
+  const depths = allPills.map((el, i) => (el.classList.contains("is-circle") ? 14 + (i % 3) * 5 : 10 + (i % 4) * 4));
+
+  const onStageMove = (e) => {
+    if (isPacked || isTransitioningPack || activeState || autoLayoutBusy) return;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    pTargetX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    pTargetY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
+  };
+
+  const onStageLeave = () => {
+    pTargetX = 0;
+    pTargetY = 0;
+    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
+  };
+
+  function tickParallax() {
+    parallaxRaf = 0;
+    if (isPacked || isTransitioningPack || activeState || autoLayoutBusy) return;
+    pCurX += (pTargetX - pCurX) * 0.09;
+    pCurY += (pTargetY - pCurY) * 0.09;
+    allPills.forEach((el, i) => {
+      const k = depths[i];
+      gsap.set(el, { x: pCurX * k, y: pCurY * k * 0.85 });
+    });
+    if (Math.abs(pTargetX - pCurX) > 0.002 || Math.abs(pTargetY - pCurY) > 0.002) {
+      parallaxRaf = requestAnimationFrame(tickParallax);
+    }
+  }
+
+  stage.addEventListener("pointermove", onStageMove, { passive: true });
+  stage.addEventListener("pointerleave", onStageLeave, { passive: true });
+
   return function cleanupToolsStage() {
+    if (parallaxRaf) cancelAnimationFrame(parallaxRaf);
+    stage.removeEventListener("pointermove", onStageMove);
+    stage.removeEventListener("pointerleave", onStageLeave);
     if (st) st.kill();
     if (activeState) closeActive(true);
   };
