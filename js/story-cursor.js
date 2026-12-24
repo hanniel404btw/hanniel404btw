@@ -6,8 +6,9 @@ if (typeof ScrollTrigger !== "undefined") {
 }
 
 export function initStoryCursor(options = {}) {
-  // Avatar guide is desktop-only; never let it stick over text on touch screens
+  // Avatar guide is desktop-only and respects prefers-reduced-motion
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const isSubpage = Boolean(options && options.subpage);
   const scroller = document.getElementById("page-container");
   const scrollPrompt = document.getElementById("hero-scroll-continue");
@@ -59,10 +60,12 @@ export function initStoryCursor(options = {}) {
     follower = document.createElement("div");
     follower.id = "story-follower";
     follower.className = "story-follower";
+    follower.setAttribute("aria-hidden", "true");
     follower.innerHTML = `
       <div class="story-pfp" id="story-pfp">
         <img src="${assetPath("assets/profile.png")}" alt="Hanniel" onerror="this.style.display='none'" />
       </div>
+      <span class="story-name-tag">Hanniel</span>
       <div class="story-bubble-stack" id="story-bubble-stack"></div>
     `;
     document.body.appendChild(follower);

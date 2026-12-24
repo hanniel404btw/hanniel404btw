@@ -2,6 +2,7 @@
 // Windows launch directly from their taskbar icon to the screen center and shrink back into that icon on close.
 import { assetPath } from "./paths.js";
 import { renderNowCardMarkup, attachNowCard } from "./now-card.js";
+import { isYouTagEnabled, setYouTagEnabled } from "./cursor.js";
 
 const PINNED_EGGS_KEY = "hanniel404btw_eggs";
 let initialized = false;
@@ -165,32 +166,31 @@ export function initEasterEggs() {
         </div>
       `;
     } else if (id === "wardrobe") {
+      const tagOn = isYouTagEnabled();
       win.innerHTML = `
         <div class="egg-win-bar">
-          <span class="egg-win-title">cursor wardrobe</span>
+          <span class="egg-win-title">tag settings</span>
           <button type="button" class="egg-win-close" aria-label="Close">✕</button>
         </div>
         <div class="wardrobe-body">
           <div class="wb-group">
-            <span class="wb-label">your cursor color</span>
+            <span class="wb-label">multiplayer "you" tag</span>
+            <div class="wb-hats">
+              <button type="button" class="wb-hat-btn" id="wb-tag-on" aria-pressed="${tagOn}">on</button>
+              <button type="button" class="wb-hat-btn" id="wb-tag-off" aria-pressed="${!tagOn}">off</button>
+            </div>
+          </div>
+          <div class="wb-group">
+            <span class="wb-label">your tag color</span>
             <div class="wb-swatches">
               <button type="button" class="wb-swatch" data-color="#3B5BDB" style="background:#3B5BDB;" aria-label="Cobalt blue"></button>
               <button type="button" class="wb-swatch" data-color="#12B886" style="background:#12B886;" aria-label="Mint green"></button>
               <button type="button" class="wb-swatch" data-color="#7950F2" style="background:#7950F2;" aria-label="Violet"></button>
               <button type="button" class="wb-swatch" data-color="#111111" style="background:#111111;" aria-label="Ink black"></button>
-              <label class="wb-color-picker" title="Pick any custom cursor color">
-                <input type="color" id="wb-color-input" value="#3B5BDB" aria-label="Custom cursor color picker" />
+              <label class="wb-color-picker" title="Pick any custom tag color">
+                <input type="color" id="wb-color-input" value="#3B5BDB" aria-label="Custom tag color picker" />
                 <span>+</span>
               </label>
-            </div>
-          </div>
-          <div class="wb-group">
-            <span class="wb-label">your cursor hat</span>
-            <div class="wb-hats">
-              <button type="button" class="wb-hat-btn" data-hat="none">none</button>
-              <button type="button" class="wb-hat-btn" data-hat="crown">crown</button>
-              <button type="button" class="wb-hat-btn" data-hat="cap">beanie</button>
-              <button type="button" class="wb-hat-btn" data-hat="halo">halo</button>
             </div>
           </div>
         </div>
@@ -387,11 +387,27 @@ export function initEasterEggs() {
         });
       }
 
-      win.querySelectorAll(".wb-hat-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          window.dispatchEvent(new CustomEvent("hanniel:cursor-hat", { detail: { hat: btn.dataset.hat } }));
+      const btnOn = win.querySelector("#wb-tag-on");
+      const btnOff = win.querySelector("#wb-tag-off");
+      if (btnOn && btnOff) {
+        const syncBtns = (on) => {
+          btnOn.setAttribute("aria-pressed", String(on));
+          btnOff.setAttribute("aria-pressed", String(!on));
+          btnOn.style.background = on ? "var(--mui-primary)" : "";
+          btnOn.style.color = on ? "#fff" : "";
+          btnOff.style.background = !on ? "var(--mui-primary)" : "";
+          btnOff.style.color = !on ? "#fff" : "";
+        };
+        syncBtns(isYouTagEnabled());
+        btnOn.addEventListener("click", () => {
+          setYouTagEnabled(true);
+          syncBtns(true);
         });
-      });
+        btnOff.addEventListener("click", () => {
+          setYouTagEnabled(false);
+          syncBtns(false);
+        });
+      }
     }
 
     if (id === "about") {
